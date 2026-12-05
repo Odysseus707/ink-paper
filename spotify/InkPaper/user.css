@@ -11,32 +11,60 @@ img[class*="Avatar"], [data-testid="user-widget-avatar"] img { border-radius: 2p
 /* panels: hairline boxes instead of rounded cards */
 .Root__nav-bar, .Root__main-view, .Root__right-sidebar, .main-nowPlayingBar-container,
 #Desktop_LeftSidebar_Id, .Root__now-playing-bar {
-  background: #1B1714 !important; }
+  background: var(--spice-main) !important; }
 .Root__main-view, .Root__nav-bar > *, .Root__right-sidebar > * {
-  border: 1px solid #463E36 !important; }
+  border: 1px solid var(--spice-misc) !important; }
 .main-topBar-background, .main-entityHeader-backgroundColor,
 .main-actionBarBackground-background, [class*="backgroundColor"] {
-  background: #1B1714 !important; background-image: none !important; }
+  background: var(--spice-main) !important; background-image: none !important; }
 .main-entityHeader-overlay, .main-actionBarBackground-background { background-image: none !important; }
 
 /* play buttons: cream square with ink glyph, no green */
 .main-playButton-PlayButton button span, [data-testid="play-button"] span,
 .main-playPauseButton-button, [data-testid="control-button-playpause"] {
-  background-color: #E6DECD !important; color: #1B1714 !important; }
-[data-testid="control-button-playpause"] svg, .main-playButton-PlayButton svg { fill: #1B1714 !important; }
+  background-color: var(--spice-text) !important; color: var(--spice-main) !important; }
+[data-testid="control-button-playpause"] svg, .main-playButton-PlayButton svg { fill: var(--spice-main) !important; }
 
 /* progress & volume bars: cream fill */
-.x-progressBar-fillColor, [data-testid="progress-bar"] div[style] { background-color: #E6DECD !important; }
-.x-progressBar-sliderArea, .progress-bar__slider { background-color: rgba(230,222,205,.15) !important; }
+.x-progressBar-fillColor, [data-testid="progress-bar"] div[style] { background-color: var(--spice-text) !important; }
+.x-progressBar-sliderArea, .progress-bar__slider { background-color: rgba(var(--spice-rgb-text), .15) !important; }
 
 /* hover = inverted highlight, like the shell menus */
 .main-contextMenu-menuItemButton:hover, .main-contextMenu-menuItemButton:focus {
-  background: #E6DECD !important; color: #1B1714 !important; }
-.main-contextMenu-menu { background: #241F1B !important; border: 1px solid #463E36 !important; }
+  background: var(--spice-text) !important; color: var(--spice-main) !important; }
+.main-contextMenu-menu { background: var(--spice-main-elevated) !important; border: 1px solid var(--spice-misc) !important; }
 
 /* active / liked green -> cream */
 [aria-checked="true"] svg, .main-trackList-active, .main-trackList-playingIcon,
-[class*="active"] > svg { color: #E6DECD !important; fill: #E6DECD !important; }
+[class*="active"] > svg { color: var(--spice-text) !important; fill: var(--spice-text) !important; }
 
 /* scrollbars */
-.os-scrollbar-handle, ::-webkit-scrollbar-thumb { background: #463E36 !important; }
+.os-scrollbar-handle, ::-webkit-scrollbar-thumb { background: var(--spice-misc) !important; }
+
+/* ---------- light mode ("Paper & Ink"), when the system is in light mode ---------- */
+@media (prefers-color-scheme: light) {
+  :root {
+    --spice-text: #1B1714;            --spice-rgb-text: 27,23,20;
+    --spice-subtext: #7A705F;         --spice-rgb-subtext: 122,112,95;
+    --spice-main: #ECE5D5;            --spice-rgb-main: 236,229,213;
+    --spice-main-elevated: #E3DAC7;   --spice-rgb-main-elevated: 227,218,199;
+    --spice-highlight: #D8CDB6;       --spice-rgb-highlight: 216,205,182;
+    --spice-highlight-elevated: #CBBFA8; --spice-rgb-highlight-elevated: 203,191,168;
+    --spice-sidebar: #ECE5D5;         --spice-rgb-sidebar: 236,229,213;
+    --spice-player: #ECE5D5;          --spice-rgb-player: 236,229,213;
+    --spice-card: #E3DAC7;            --spice-rgb-card: 227,218,199;
+    --spice-shadow: #B8AC94;          --spice-rgb-shadow: 184,172,148;
+    --spice-selected-row: #1B1714;    --spice-rgb-selected-row: 27,23,20;
+    --spice-button: #1B1714;          --spice-rgb-button: 27,23,20;
+    --spice-button-active: #000000;   --spice-rgb-button-active: 0,0,0;
+    --spice-button-secondary: #7A705F; --spice-rgb-button-secondary: 122,112,95;
+    --spice-button-disabled: #B8AC94; --spice-rgb-button-disabled: 184,172,148;
+    --spice-tab-active: #D8CDB6;      --spice-rgb-tab-active: 216,205,182;
+    --spice-notification: #D8CDB6;    --spice-rgb-notification: 216,205,182;
+    --spice-notification-error: #C23A2E; --spice-rgb-notification-error: 194,58,46;
+    --spice-misc: #B8AC94;            --spice-rgb-misc: 184,172,148;
+  }
+  /* play button glyphs sit on the ink button */
+  [data-testid="control-button-playpause"] svg, .main-playButton-PlayButton svg { fill: #ECE5D5 !important; }
+  .main-contextMenu-menuItemButton:hover, .main-contextMenu-menuItemButton:focus { color: #ECE5D5 !important; }
+}

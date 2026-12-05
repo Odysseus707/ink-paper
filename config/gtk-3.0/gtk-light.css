@@ -1,0 +1,40 @@
+/* Ink & Paper — GTK3 apps (adw-gtk3), LIGHT variant "Paper & Ink".
+   `ink-paper` copies this or gtk.css (dark) into ~/.config/gtk-3.0/gtk.css. */
+@define-color window_bg_color #ECE5D5;
+@define-color window_fg_color #1B1714;
+@define-color view_bg_color #F4EFE3;
+@define-color view_fg_color #1B1714;
+@define-color headerbar_bg_color #1B1714;
+@define-color headerbar_fg_color #E6DECD;
+@define-color headerbar_backdrop_color #463E36;
+@define-color headerbar_border_color #1B1714;
+@define-color sidebar_bg_color #E3DAC7;
+@define-color sidebar_fg_color #1B1714;
+@define-color sidebar_backdrop_color #E8E0CE;
+@define-color card_bg_color #F4EFE3;
+@define-color card_fg_color #1B1714;
+@define-color popover_bg_color #F4EFE3;
+@define-color popover_fg_color #1B1714;
+@define-color dialog_bg_color #ECE5D5;
+@define-color dialog_fg_color #1B1714;
+@define-color borders #B8AC94;
+
+/* square corners, hairline ink edge */
+decoration { border-radius: 0;
+  box-shadow: 0 0 0 1px rgba(27, 23, 20, 0.55), 0 10px 28px rgba(27, 23, 20, 0.30); }
+decoration:backdrop {
+  box-shadow: 0 0 0 1px rgba(27, 23, 20, 0.25), 0 6px 18px rgba(27, 23, 20, 0.20); }
+.maximized decoration, .fullscreen decoration, .tiled decoration { box-shadow: none; }
+window.csd, headerbar, .titlebar, window.csd > .titlebar { border-radius: 0; }
+
+/* ink title bar */
+headerbar, .titlebar { background-color: #1B1714; color: #E6DECD; box-shadow: inset 0 -1px #1B1714; }
+headerbar:backdrop, .titlebar:backdrop { background-color: #463E36; color: #E6DECD; }
+headerbar .title { letter-spacing: 1px; font-weight: normal; }
+
+/* window buttons: paper dots with ink glyphs */
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  background-color: #E6DECD; color: #1B1714; border-radius: 100%;
+  min-width: 18px; min-height: 18px; padding: 2px; margin: 0 2px; }
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background-color: #F4EFE3; }
+headerbar:backdrop button.titlebutton { background-color: rgba(230, 222, 205, 0.55); }

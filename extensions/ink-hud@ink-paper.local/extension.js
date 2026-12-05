@@ -6,6 +6,7 @@
 // workspaces flashes a big zine-style page number.
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
@@ -85,6 +86,25 @@ export default class InkHudExtension extends Extension {
                 this._showStamp(to);
             }, this);
 
+        // Light/dark: GNOME swaps our stylesheets itself; `ink-paper sync-mode`
+        // switches the rest (shell theme, icons, clock, dock, GTK3, music pill).
+        St.Settings.get().connectObject('notify::color-scheme', () => {
+            if (this._syncId)
+                GLib.source_remove(this._syncId);
+            this._syncId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
+                this._syncId = null;
+                const cli = GLib.build_filenamev([GLib.get_home_dir(), '.local/bin/ink-paper']);
+                if (GLib.file_test(cli, GLib.FileTest.EXISTS)) {
+                    try {
+                        Gio.Subprocess.new([cli, 'sync-mode'], Gio.SubprocessFlags.NONE);
+                    } catch (e) {
+                        console.log(`ink-hud: sync-mode: ${e}`);
+                    }
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+        }, this);
+
         this._tick = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
             this._updateText();
             return GLib.SOURCE_CONTINUE;
@@ -97,6 +117,10 @@ export default class InkHudExtension extends Extension {
         if (this._tick)
             GLib.source_remove(this._tick);
         this._tick = null;
+        if (this._syncId)
+            GLib.source_remove(this._syncId);
+        this._syncId = null;
+        St.Settings.get().disconnectObject(this);
         this._untrack();
         global.display.disconnectObject(this);
         Main.overview.disconnectObject(this);

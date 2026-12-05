@@ -1,0 +1,29 @@
+/* Ink & Paper — Ink HUD, LIGHT ("Paper & Ink"); GNOME loads this in light mode */
+.ink-hud-bar { background-color: #1B1714; }
+.ink-hud-strip {
+  background-color: #1B1714;
+  padding: 2px 10px;
+  spacing: 18px; }
+.ink-hud-strip-text {
+  font-family: "Departure Mono";
+  font-size: 9pt;
+  color: #E6DECD; }
+.ink-hud-strip-dim { color: rgba(230, 222, 205, 0.6); }
+
+/* workspace stamp */
+.ink-hud-stamp {
+  background-color: rgba(236, 229, 213, 0.88);
+  border: 1px solid #B8AC94;
+  border-radius: 2px;
+  padding: 18px 44px 16px 44px;
+  spacing: 2px; }
+.ink-hud-stamp-num {
+  font-family: "Doto";
+  font-weight: 800;
+  font-size: 84pt;
+  color: #1B1714; }
+.ink-hud-stamp-label {
+  font-family: "Departure Mono";
+  font-size: 11pt;
+  color: #7A705F;
+  letter-spacing: 2px; }

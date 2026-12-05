@@ -44,6 +44,17 @@ line to run yourself; nothing in here ever runs sudo.
 Everything is user-level: files go in `~/.local/share`, `~/.config` and GNOME settings. Nothing in
 `/usr`, `/etc`, GRUB, drivers or SELinux is touched.
 
+## Light & dark
+
+Two moods that follow GNOME's own **Dark Style** switch (Quick Settings, or Settings → Appearance):
+
+- **Ink & Paper** (dark): ink windows, cream title bars, cream line icons, dark zine wallpaper.
+- **Paper & Ink** (light): paper windows, ink title bars, ink line icons, paper zine wallpaper.
+
+GTK4 apps, the terminal, VS Code, Spotify, the wallpaper and the two Ink extensions switch by themselves;
+Ink HUD runs `ink-paper sync-mode` for the rest (shell theme, icons, clock, dock, GTK3 apps, music island).
+From a terminal: `ink-paper light` / `ink-paper dark`. Make light wallpapers with `ink-paper wallpaper --all --light`.
+
 ## Everyday use
 
 ```bash

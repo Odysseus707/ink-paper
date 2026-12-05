@@ -21,5 +21,8 @@
   "workbench.tree.indent": 14,
   "breadcrumbs.enabled": true,
   "git.enableSmartCommit": true,
-  "git.confirmSync": false
+  "git.confirmSync": false,
+  "window.autoDetectColorScheme": true,
+  "workbench.preferredDarkColorTheme": "Ink & Paper",
+  "workbench.preferredLightColorTheme": "Paper & Ink"
 }

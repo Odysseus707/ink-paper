@@ -48,6 +48,13 @@ export default class InkPlayerExtension extends Extension {
         this._shownLine = -2;
         this._shownWord = -2;
 
+        this._setPalette();
+        St.Settings.get().connectObject('notify::color-scheme', () => {
+            // GNOME swaps the stylesheet itself; the lyric colours live here
+            this._setPalette();
+            this._shownLine = this._shownWord = -2;
+        }, this);
+
         this._buildUi();
 
         this._nameSub = this._bus.signal_subscribe('org.freedesktop.DBus',
@@ -98,10 +105,18 @@ export default class InkPlayerExtension extends Extension {
         for (const name of [...this._players.keys()])
             this._removePlayer(name);
         Main.layoutManager.disconnectObject(this);
+        St.Settings.get().disconnectObject(this);
         this._panel?.destroy();
         this._panel = null;
         this._players = null;
         this._current = null;
+    }
+
+    _setPalette() {
+        const light = Main.getStyleVariant?.() === 'light';
+        this._pal = light
+            ? {dim: '#7A705F', sung: '#1B1714', now: '#000000', next: '#A39A88'}
+            : {dim: '#8C8273', sung: '#E6DECD', now: '#F2ECDF', next: '#6E655A'};
     }
 
     // ---------- UI ----------------------------------------------------
@@ -413,7 +428,7 @@ export default class InkPlayerExtension extends Extension {
         this._nextLine.text = next;
         if (isMarkupPlain)
             this._curLine.clutter_text.set_markup(
-                `<span foreground="#8C8273">${GLib.markup_escape_text(cur, -1)}</span>`);
+                `<span foreground="${this._pal.dim}">${GLib.markup_escape_text(cur, -1)}</span>`);
         else
             this._curLine.clutter_text.set_markup(cur);
     }
@@ -439,17 +454,17 @@ export default class InkPlayerExtension extends Extension {
         const esc = t => GLib.markup_escape_text(t, -1);
         let cur;
         if (i < 0) {
-            cur = '<span foreground="#8C8273">· · ·</span>';
+            cur = `<span foreground="${this._pal.dim}">· · ·</span>`;
         } else if (!words.length) {
-            cur = '<span foreground="#8C8273">♪</span>';
+            cur = `<span foreground="${this._pal.dim}">♪</span>`;
         } else {
             const doneWord = w >= 0 && now > words[w].end;
             cur = words.map((x, k) => {
                 if (k < w || (k === w && doneWord))
-                    return `<span foreground="#E6DECD">${esc(x.w)}</span>`;
+                    return `<span foreground="${this._pal.sung}">${esc(x.w)}</span>`;
                 if (k === w)
-                    return `<span foreground="#F2ECDF" weight="bold">${esc(x.w)}</span>`;
-                return `<span foreground="#6E655A">${esc(x.w)}</span>`;
+                    return `<span foreground="${this._pal.now}" weight="bold">${esc(x.w)}</span>`;
+                return `<span foreground="${this._pal.next}">${esc(x.w)}</span>`;
             }).join(' ');
         }
         const prev = i > 0 ? L[i - 1].text : '';

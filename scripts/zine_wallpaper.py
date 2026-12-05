@@ -36,6 +36,11 @@ PENCIL = (0x8C, 0x82, 0x73)
 PAPER = (0xE6, 0xDE, 0xCD)
 RISO_RED = (0xD9, 0x48, 0x3B)
 
+# page colours (art is always inked ink->paper; --light swaps the page around it)
+BG, FG, BLOCK, LABEL, LINE = INK, PAPER, INK3, PENCIL, RULE
+LIGHT = dict(BG=(0xEC, 0xE5, 0xD5), FG=INK, BLOCK=(0xD8, 0xCD, 0xB6),
+             LABEL=(0x7A, 0x70, 0x5F), LINE=(0xB8, 0xAC, 0x94))
+
 
 # ---------- image helpers ----------------------------------------------------
 
@@ -144,7 +149,7 @@ def texture(canvas, rng, strength=1.0):
         y0 = rng.integers(0, h // 2)
         length = rng.integers(h // 6, h // 2)
         drift = rng.normal(0, 18)
-        d.line((x, y0, x + drift, y0 + length), fill=PAPER + (int(rng.integers(14, 30)),), width=1)
+        d.line((x, y0, x + drift, y0 + length), fill=FG + (int(rng.integers(14, 30)),), width=1)
     return Image.alpha_composite(out.convert("RGBA"), layer).convert("RGB")
 
 
@@ -154,7 +159,7 @@ def vignette(img, amount=0.45):
     r = np.sqrt(((x - w / 2) / (w / 2)) ** 2 + ((y - h / 2) / (h / 2)) ** 2) / math.sqrt(2)
     t = np.clip((r - 0.35) / 0.65, 0, 1) ** 1.6 * amount
     a = np.asarray(img, np.float32)
-    a = a + (np.array(INK, np.float32) - a) * t[..., None]
+    a = a + (np.array(BG, np.float32) - a) * t[..., None]
     return Image.fromarray(a.round().astype(np.uint8), "RGB")
 
 
@@ -181,7 +186,7 @@ def make_full(src, w, h, rng, issue=1, focus=None):
 
 def make_panel(src, w, h, rng, issue=1, focus=None):
     label = f"PNL-{issue:02d} // INK & PAPER"
-    canvas = Image.new("RGB", (w, h), INK)
+    canvas = Image.new("RGB", (w, h), BG)
     d = ImageDraw.Draw(canvas, "RGBA")
     s = h / 1200                                # scale for other resolutions
     m = round(70 * s)                           # outer margin
@@ -205,7 +210,7 @@ def make_panel(src, w, h, rng, issue=1, focus=None):
         py = m
     art = duotone(smart_crop(src, pw, ph, focus))
     canvas.paste(art, (px, py))
-    d.rectangle((px - bw, py - bw, px + pw + bw - 1, py + ph + bw - 1), outline=PAPER, width=bw)
+    d.rectangle((px - bw, py - bw, px + pw + bw - 1, py + ph + bw - 1), outline=FG, width=bw)
 
     # Empty ink-3 blocks with gutters, like the rest of a comic page.
     if aspect > 1.1:
@@ -213,24 +218,24 @@ def make_panel(src, w, h, rng, issue=1, focus=None):
         bh = min(int(0.20 * h), h - m - by)
         if bh > 40 * s:
             split = px - bw + int((pw + 2 * bw) * 0.64)
-            d.rectangle((px - bw, by, split - gut // 2, by + bh), fill=INK3)
-            d.rectangle((split + gut // 2, by, px + pw + bw - 1, by + int(bh * 0.55)), fill=INK3)
+            d.rectangle((px - bw, by, split - gut // 2, by + bh), fill=BLOCK)
+            d.rectangle((split + gut // 2, by, px + pw + bw - 1, by + int(bh * 0.55)), fill=BLOCK)
     else:
         rx = px + pw + bw + gut
         if w - m - rx > 60 * s:                 # tall block on the right, top part
-            d.rectangle((rx, py, w - m, py + int(ph * 0.46)), fill=INK3)
+            d.rectangle((rx, py, w - m, py + int(ph * 0.46)), fill=BLOCK)
         lw = int(0.11 * w)                      # small block left of the panel, bottom
         lx = px - bw - gut - lw
         if lx > m:
-            d.rectangle((lx, py + ph - int(ph * 0.28), lx + lw, py + ph), fill=INK3)
+            d.rectangle((lx, py + ph - int(ph * 0.28), lx + lw, py + ph), fill=BLOCK)
 
     # Annotations.
     small = font("DepartureMono-Regular.otf", round(13 * s))
     ax = m
-    d.text((ax + round(20 * s), m), label, font=small, fill=PENCIL)
+    d.text((ax + round(20 * s), m), label, font=small, fill=LABEL)
     sq = round(10 * s)                          # the one riso-red square
     d.rectangle((ax, m + round(2 * s), ax + sq, m + round(2 * s) + sq), fill=RISO_RED)
-    d.text((ax, m + round(22 * s)), f"[ {NAME} ] // NO.∞", font=small, fill=PENCIL)
+    d.text((ax, m + round(22 * s)), f"[ {NAME} ] // NO.∞", font=small, fill=LABEL)
 
     # Leader lines from the left margin into the art, ending in small boxes.
     box = round(12 * s)
@@ -240,15 +245,15 @@ def make_panel(src, w, h, rng, issue=1, focus=None):
     starts = [(ax + round(20 * s) + small.getlength(label) + pad, m + round(8 * s)),
               (ax + small.getlength(f"[ {NAME} ] // NO.∞") + pad, m + round(30 * s))]
     for (sx, sy), (tx, ty) in zip(starts, targets[: int(rng.integers(1, 3))]):
-        d.line((sx, sy, tx - box // 2, ty), fill=RULE, width=1)
-        d.rectangle((tx - box // 2, ty - box // 2, tx + box // 2, ty + box // 2), outline=RULE, width=1)
-        d.text((tx + box, ty - box), f"0X{int(rng.integers(10, 99))}", font=small, fill=RULE)
+        d.line((sx, sy, tx - box // 2, ty), fill=LINE, width=1)
+        d.rectangle((tx - box // 2, ty - box // 2, tx + box // 2, ty + box // 2), outline=LINE, width=1)
+        d.text((tx + box, ty - box), f"0X{int(rng.integers(10, 99))}", font=small, fill=LINE)
 
     # Big faint issue number in Doto.
     big = font("Doto*.ttf", round(150 * s), "Black")
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(layer).text((m - round(6 * s), h - m - round(150 * s)), f"No.{issue:02d}",
-                               font=big, fill=PAPER + (34,))
+                               font=big, fill=FG + (34,))
     canvas = Image.alpha_composite(canvas.convert("RGBA"), layer).convert("RGB")
     return texture(canvas, rng)
 
@@ -275,8 +280,11 @@ def main():
     p.add_argument("--focus", help="X,Y from 0 to 1: centre the crop here, e.g. 0.6,0.5 (default: automatic)")
     p.add_argument("--out", default=OUTPUT, help=f"output folder (default {OUTPUT})")
     p.add_argument("--name", default=NAME, help="name in the corner label (default: your login name)")
+    p.add_argument("--light", action="store_true", help="light-mode page (paper background); saved as *-light.png")
     args = p.parse_args()
     globals()["NAME"] = args.name.upper()
+    if args.light:
+        globals().update(LIGHT)
 
     w, h = (int(v) for v in args.size.lower().split("x"))
     focus = tuple(float(v) for v in args.focus.split(",")) if args.focus else None
@@ -294,7 +302,7 @@ def main():
         rng = np.random.default_rng(args.seed)
         out = (make_panel if args.mode == "panel" else make_full)(src, w, h, rng, issue=n, focus=focus)
         stem = os.path.splitext(os.path.basename(path))[0]
-        dest = os.path.join(args.out, f"{stem}-{args.mode}.png")
+        dest = os.path.join(args.out, f"{stem}-{args.mode}{'-light' if args.light else ''}.png")
         out.save(dest, optimize=True)
         made.append(dest)
         print(dest)

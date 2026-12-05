@@ -1,6 +1,31 @@
-# Ink & Paper — warm monochrome palette for Ptyxis (delete this file to remove)
+# Ink & Paper — warm monochrome palette for Ptyxis; follows GNOME's Dark Style.
 [Palette]
 Name=Ink & Paper
+
+[Light]
+Background=#ECE5D5
+Foreground=#1B1714
+Cursor=#1B1714
+TitlebarBackground=#1B1714
+TitlebarForeground=#E6DECD
+Color0=#1B1714
+Color1=#C23A2E
+Color2=#5E6644
+Color3=#8A6A30
+Color4=#4F5D68
+Color5=#7A5562
+Color6=#4D6A62
+Color7=#7A705F
+Color8=#463E36
+Color9=#D9483B
+Color10=#727A55
+Color11=#A0803F
+Color12=#62717D
+Color13=#8F6878
+Color14=#5F7E75
+Color15=#2F2924
+
+[Dark]
 Background=#1B1714
 Foreground=#E6DECD
 Cursor=#E6DECD

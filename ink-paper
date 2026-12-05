@@ -5,6 +5,9 @@
   ink-paper on                                 switch the look on
   ink-paper off                                switch back to how GNOME was before
   ink-paper status                             what's installed and whether it's on
+  ink-paper light | dark                       switch everything to Paper & Ink / Ink & Paper
+                                               (GNOME's own Dark Style toggle does the same)
+  ink-paper sync-mode                          re-apply the current light/dark mode
   ink-paper wallpaper [options]                make zine wallpapers (see --help)
   ink-paper set-wallpaper FILE                 use FILE as the Ink & Paper wallpaper
   ink-paper uninstall                          turn off and remove installed files
@@ -230,6 +233,15 @@ def wallpaper_uri():
     return None
 
 
+def light_twin(uri):
+    """foo-panel.png -> foo-panel-light.png if that exists, else the same picture."""
+    if not uri:
+        return uri
+    root, ext = os.path.splitext(uri[7:])
+    twin = root + "-light" + ext
+    return "file://" + twin if os.path.exists(twin) else uri
+
+
 def cmd_on():
     if os.path.exists(ON_FLAG):
         say("Ink & Paper is already on. (Run `ink-paper off` first to re-save your old settings.)")
@@ -259,13 +271,14 @@ def cmd_on():
             pass
     uri = wallpaper_uri()
     if uri:
-        text += (f"\n[org/gnome/desktop/background]\npicture-uri='{uri}'\n"
+        text += (f"\n[org/gnome/desktop/background]\npicture-uri='{light_twin(uri)}'\n"
                  f"picture-uri-dark='{uri}'\npicture-options='zoom'\n")
     prof = ptyxis_profile()
     if prof:
         text += f"\n[{prof.strip('/')}]\npalette='ink-paper'\n"
     dconf_load(text)
     gtk_css_on()
+    sync_mode()
 
     if os.path.isdir(os.path.dirname(SPOTIFY_FLAGS)) or shutil.which("spicetify") \
             or os.path.exists(os.path.join(HOME, ".local/bin/spicetify")):
@@ -290,6 +303,66 @@ def cmd_off():
     spotify_off()
     remove(ON_FLAG)
     say("\nInk & Paper is OFF. Log out and back in to fully unload extensions.")
+
+
+# ---------- light / dark ----------------------------------------------------------
+# What GNOME can't switch by itself. (GTK4 apps, Ptyxis, VS Code, Spotify, the
+# wallpaper and our extensions' stylesheets follow GNOME's Dark Style directly.)
+MODES = {
+    "dark": {
+        "gtk-theme": "adw-gtk3-dark", "gtk3-css": "gtk.css",
+        "icon-theme": "Arcticons-Ink", "shell-theme": "Ink-HUD",
+        "clock": "#E6DECD", "date": "#8C8273",
+        "dock": "#1B1714", "dock-opacity": 0.6,
+        "pill-bg": "27,23,20", "pill-fg": "230,222,205",
+    },
+    "light": {
+        "gtk-theme": "adw-gtk3", "gtk3-css": "gtk-light.css",
+        "icon-theme": "Arcticons-Paper", "shell-theme": "Paper-HUD",
+        "clock": "#1B1714", "date": "#7A705F",
+        "dock": "#ECE5D5", "dock-opacity": 0.7,
+        "pill-bg": "236,229,213", "pill-fg": "27,23,20",
+    },
+}
+
+
+def current_mode():
+    scheme = out("gsettings", "get", "org.gnome.desktop.interface", "color-scheme").strip("'")
+    return "dark" if scheme == "prefer-dark" else "light"
+
+
+def sync_mode():
+    """Point the non-automatic pieces at the current light/dark mode."""
+    if not os.path.exists(ON_FLAG) and not DRY:
+        return
+    mode = current_mode()
+    m = MODES[mode]
+    say(f"Switching Ink & Paper pieces to {mode} mode")
+    w = lambda key, val: run("dconf", "write", key, val, check=False)
+    w("/org/gnome/desktop/interface/gtk-theme", f"'{m['gtk-theme']}'")
+    if os.path.isdir(os.path.join(DATA, "icons", m["icon-theme"])):
+        w("/org/gnome/desktop/interface/icon-theme", f"'{m['icon-theme']}'")
+    if os.path.isdir(os.path.join(DATA, "themes", m["shell-theme"])):
+        w("/org/gnome/shell/extensions/user-theme/name", f"'{m['shell-theme']}'")
+    clock = "/org/gnome/shell/extensions/azclock/widget-data/ink-clock/element-data/"
+    w(clock + "ink-time/foreground-color", f"'{m['clock']}'")
+    w(clock + "ink-date/foreground-color", f"'{m['date']}'")
+    w("/org/gnome/shell/extensions/dash-to-dock/background-color", f"'{m['dock']}'")
+    w("/org/gnome/shell/extensions/dash-to-dock/background-opacity", str(m["dock-opacity"]))
+    w("/org/gnome/shell/extensions/dynamic-music-pill/custom-bg-color", f"'{m['pill-bg']}'")
+    w("/org/gnome/shell/extensions/dynamic-music-pill/custom-text-color", f"'{m['pill-fg']}'")
+    w("/org/gnome/shell/extensions/dynamic-music-pill/custom-vis-color", f"'{m['pill-fg']}'")
+    css = os.path.join(CONF, "gtk-3.0", "gtk.css")
+    if not os.path.exists(css) or is_ours(css):
+        copy(f"config/gtk-3.0/{m['gtk3-css']}", css)
+
+
+def cmd_set_mode(mode):
+    run("gsettings", "set", "org.gnome.desktop.interface", "color-scheme",
+        "prefer-dark" if mode == "dark" else "default")
+    sync_mode()
+    say(f"Now in {'Ink & Paper (dark)' if mode == 'dark' else 'Paper & Ink (light)'} mode. "
+        "Apps that were already open may need a restart to fully switch.")
 
 
 # ---------- spotify -----------------------------------------------------------
@@ -483,6 +556,7 @@ def cmd_install(args):
 
     say("\n[files] theme, terminal palette, window animation, scripts")
     copy("themes/Ink-HUD", os.path.join(DATA, "themes/Ink-HUD"))
+    copy("themes/Paper-HUD", os.path.join(DATA, "themes/Paper-HUD"))
     copy("config/ptyxis/ink-paper.palette", os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"))
     remove(os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"))   # old single Glide profile
     for prof in ("ink-paper-open.conf", "ink-paper-close.conf"):
@@ -531,6 +605,8 @@ def cmd_uninstall():
         remove(os.path.join(CONF, "systemd/user", u))
     for p in (os.path.join(DATA, "themes/Ink-HUD"),
               os.path.join(DATA, "icons/Arcticons-Ink"),
+              os.path.join(DATA, "icons/Arcticons-Paper"),
+              os.path.join(DATA, "themes/Paper-HUD"),
               os.path.join(DATA, "icons/Papirus-Ink"),
               os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"),
               os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"),
@@ -548,7 +624,7 @@ def cmd_uninstall():
 
 def cmd_status():
     on = os.path.exists(ON_FLAG)
-    say(f"Ink & Paper: {'ON' if on else 'OFF'}   (GNOME Shell {gnome_version() or '?'})")
+    say(f"Ink & Paper: {'ON' if on else 'OFF'}, {current_mode()} mode   (GNOME Shell {gnome_version() or '?'})")
     checks = {
         "fonts": os.path.exists(os.path.join(DATA, "fonts/ink-paper/DepartureMono-Regular.otf")),
         "icons": os.path.exists(os.path.join(DATA, "icons/Arcticons-Ink/index.theme")),
@@ -574,8 +650,8 @@ def cmd_set_wallpaper(args):
     open(WALL_FILE, "w").write(path)
     if os.path.exists(ON_FLAG):
         uri = "file://" + path
-        for k in ("picture-uri", "picture-uri-dark"):
-            run("gsettings", "set", "org.gnome.desktop.background", k, uri)
+        run("gsettings", "set", "org.gnome.desktop.background", "picture-uri-dark", uri)
+        run("gsettings", "set", "org.gnome.desktop.background", "picture-uri", light_twin(uri))
     say(f"Wallpaper set to {path}")
 
 
@@ -596,6 +672,10 @@ def main():
         cmd_off()
     elif cmd == "status":
         cmd_status()
+    elif cmd in ("light", "dark"):
+        cmd_set_mode(cmd)
+    elif cmd == "sync-mode":
+        sync_mode()
     elif cmd == "uninstall":
         cmd_uninstall()
     elif cmd == "set-wallpaper":

@@ -1,0 +1,32 @@
+/* Ink & Paper — Ink Player, LIGHT ("Paper & Ink"); GNOME loads this in light mode */
+.ink-player {
+  background-color: rgba(236, 229, 213, 0.72);
+  border: 1px solid #B8AC94;
+  border-radius: 2px;
+  padding: 14px 18px;
+  spacing: 6px;
+  width: 300px; }
+.ink-player-head   { font-family: "Departure Mono"; font-size: 11pt; color: #7A705F; }
+.ink-player-cover  { margin: 4px 0; }
+.ink-player-title  { font-family: "Departure Mono"; font-size: 17pt; color: #1B1714; }
+.ink-player-artist { font-family: "Departure Mono"; font-size: 11pt; color: #7A705F; }
+.ink-player-bar    { font-family: "Departure Mono"; font-size: 12pt; color: #1B1714; }
+.ink-player-controls { spacing: 12px; padding-top: 8px; }
+.ink-player-btn {
+  font-family: "Adwaita Mono";
+  font-size: 13pt;
+  color: #1B1714;
+  background-color: transparent;
+  border: 1px solid #1B1714;
+  border-radius: 0;
+  padding: 4px 14px;
+  transition-duration: 120ms; }
+.ink-player-btn:hover  { background-color: #1B1714; color: #E6DECD; }
+.ink-player-btn:active { background-color: #2F2924; color: #E6DECD; }
+
+/* cover + lyrics row */
+.ink-player { width: 560px; }
+.ink-player-row { spacing: 20px; }
+.ink-player-lyrics { spacing: 6px; width: 400px; }
+.ink-player-lyric-side    { font-family: "Departure Mono"; font-size: 10pt; color: #7A705F; }
+.ink-player-lyric-current { font-family: "Departure Mono"; font-size: 14pt; color: #1B1714; }

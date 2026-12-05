@@ -215,6 +215,33 @@ def fill_arcticons_gaps():
         print("  letters: " + ", ".join(letters))
 
 
+
+def build_paper_twin():
+    """Arcticons-Paper: the same icons with ink lines, for light mode."""
+    import shutil
+    src = os.path.dirname(os.path.dirname(ARC))          # .../Arcticons-Ink
+    dst = os.path.join(os.path.dirname(src), "Arcticons-Paper")
+    if not os.path.isdir(src):
+        return
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst, symlinks=True)
+    for f in glob.glob(os.path.join(dst, "scalable/*/*.svg")):
+        if os.path.islink(f):
+            continue
+        t = open(f, encoding="utf-8", errors="ignore").read()
+        t2 = t.replace(CREAM, "#1B1714").replace(CREAM.lower(), "#1B1714")
+        if t2 != t:
+            open(f, "w", encoding="utf-8").write(t2)
+    idx = os.path.join(dst, "index.theme")
+    t = open(idx).read()
+    t = t.replace("Name=Arcticons-Ink", "Name=Arcticons-Paper")
+    t = t.replace("in paper cream", "in ink (light mode twin of Arcticons-Ink)")
+    t = t.replace("Inherits=Papirus-Ink,Papirus-Dark,Papirus,", "Inherits=Papirus,")
+    open(idx, "w").write(t)
+    print(f"Arcticons-Paper (ink lines for light mode) rebuilt in {dst}")
+
+
 def main():
     names = installed_icon_names()
     made, apps = 0, set()
@@ -240,6 +267,7 @@ def main():
     write_index(dirs)
     print(f"{len(apps)} app icons inked ({made} files over all sizes) in {DST}")
     fill_arcticons_gaps()
+    build_paper_twin()
 
 
 if __name__ == "__main__":

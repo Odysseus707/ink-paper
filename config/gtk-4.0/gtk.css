@@ -1,12 +1,16 @@
-/* Ink & Paper — warm monochrome for GTK4/libadwaita apps.
-   Delete this file to revert (restore.sh does it for you). */
+/* Ink & Paper — GTK4/libadwaita apps. Follows GNOME's Dark Style switch:
+   dark  = "Ink & Paper": ink windows, cream title bars
+   light = "Paper & Ink": paper windows, ink title bars
+   Delete this file to revert (`ink-paper off` does it for you). */
+
+/* ---------- dark ---------- */
+@media (prefers-color-scheme: dark) {
 :root {
   --window-bg-color: #1B1714;  --window-fg-color: #E6DECD;
   --view-bg-color: #1B1714;    --view-fg-color: #E6DECD;
   --headerbar-bg-color: #E6DECD;  --headerbar-fg-color: #1B1714;
   --headerbar-backdrop-color: #A39A88;  --headerbar-border-color: #1B1714;
   --headerbar-shade-color: rgba(27, 23, 20, 0.25);
-  --window-radius: 0px;
   --sidebar-bg-color: #241F1B;  --sidebar-fg-color: #E6DECD;
   --sidebar-backdrop-color: #211C18;  --sidebar-border-color: #463E36;
   --secondary-sidebar-bg-color: #211C18;  --secondary-sidebar-fg-color: #E6DECD;
@@ -17,33 +21,58 @@
   --thumbnail-bg-color: #241F1B;  --thumbnail-fg-color: #E6DECD;
   --border-color: #463E36;
 }
-
-/* ---------- window frame: square corners, hairline paper edge ---------- */
-window.csd, window.csd > .background { border-radius: 0; }
 window.csd {
   box-shadow: 0 0 0 1px rgba(230, 222, 205, 0.30), 0 10px 28px rgba(0, 0, 0, 0.55); }
 window.csd:backdrop {
   box-shadow: 0 0 0 1px rgba(230, 222, 205, 0.14), 0 6px 18px rgba(0, 0, 0, 0.40); }
-window.maximized, window.fullscreen, window.tiled, window.tiled-left, window.tiled-right,
-window.tiled-top, window.tiled-bottom { box-shadow: none; }
-
-/* ---------- title bars: cream "paper label" across the whole top ---------- */
 headerbar, headerbar.flat, .top-bar, .sidebar-pane .top-bar, .sidebar-pane headerbar {
-  background-color: #E6DECD;
-  color: #1B1714;
-  box-shadow: inset 0 -1px #1B1714; }
+  background-color: #E6DECD; color: #1B1714; box-shadow: inset 0 -1px #1B1714; }
 headerbar:backdrop, headerbar.flat:backdrop, .top-bar:backdrop {
-  background-color: #A39A88;
-  color: #1B1714; }
-headerbar .title, windowtitle .title { letter-spacing: 1px; font-weight: normal; }
+  background-color: #A39A88; color: #1B1714; }
 headerbar .subtitle, windowtitle .subtitle { color: rgba(27, 23, 20, 0.65); }
-
-/* window buttons: ink dots with cream glyphs */
-windowcontrols > button > image {
-  background-color: #1B1714;
-  color: #E6DECD;
-  border-radius: 100%;
-  padding: 3px; }
+windowcontrols > button > image { background-color: #1B1714; color: #E6DECD; }
 windowcontrols > button:hover > image { background-color: #463E36; }
 windowcontrols > button:active > image { background-color: #2F2924; }
 headerbar:backdrop windowcontrols > button > image { background-color: rgba(27, 23, 20, 0.55); }
+}
+
+/* ---------- light ---------- */
+@media (prefers-color-scheme: light) {
+:root {
+  --window-bg-color: #ECE5D5;  --window-fg-color: #1B1714;
+  --view-bg-color: #F4EFE3;    --view-fg-color: #1B1714;
+  --headerbar-bg-color: #1B1714;  --headerbar-fg-color: #E6DECD;
+  --headerbar-backdrop-color: #463E36;  --headerbar-border-color: #1B1714;
+  --headerbar-shade-color: rgba(27, 23, 20, 0.30);
+  --sidebar-bg-color: #E3DAC7;  --sidebar-fg-color: #1B1714;
+  --sidebar-backdrop-color: #E8E0CE;  --sidebar-border-color: #B8AC94;
+  --secondary-sidebar-bg-color: #E8E0CE;  --secondary-sidebar-fg-color: #1B1714;
+  --secondary-sidebar-backdrop-color: #ECE5D5;
+  --card-bg-color: #F4EFE3;    --card-fg-color: #1B1714;
+  --popover-bg-color: #F4EFE3; --popover-fg-color: #1B1714;
+  --dialog-bg-color: #ECE5D5;  --dialog-fg-color: #1B1714;
+  --thumbnail-bg-color: #E3DAC7;  --thumbnail-fg-color: #1B1714;
+  --border-color: #B8AC94;
+}
+window.csd {
+  box-shadow: 0 0 0 1px rgba(27, 23, 20, 0.55), 0 10px 28px rgba(27, 23, 20, 0.30); }
+window.csd:backdrop {
+  box-shadow: 0 0 0 1px rgba(27, 23, 20, 0.25), 0 6px 18px rgba(27, 23, 20, 0.20); }
+headerbar, headerbar.flat, .top-bar, .sidebar-pane .top-bar, .sidebar-pane headerbar {
+  background-color: #1B1714; color: #E6DECD; box-shadow: inset 0 -1px #1B1714; }
+headerbar:backdrop, headerbar.flat:backdrop, .top-bar:backdrop {
+  background-color: #463E36; color: #E6DECD; }
+headerbar .subtitle, windowtitle .subtitle { color: rgba(230, 222, 205, 0.65); }
+windowcontrols > button > image { background-color: #E6DECD; color: #1B1714; }
+windowcontrols > button:hover > image { background-color: #F4EFE3; }
+windowcontrols > button:active > image { background-color: #B8AC94; }
+headerbar:backdrop windowcontrols > button > image { background-color: rgba(230, 222, 205, 0.55); }
+}
+
+/* ---------- both: square corners, paper-label title bars ---------- */
+:root { --window-radius: 0px; }
+window.csd, window.csd > .background { border-radius: 0; }
+window.maximized, window.fullscreen, window.tiled, window.tiled-left, window.tiled-right,
+window.tiled-top, window.tiled-bottom { box-shadow: none; }
+headerbar .title, windowtitle .title { letter-spacing: 1px; font-weight: normal; }
+windowcontrols > button > image { border-radius: 100%; padding: 3px; }

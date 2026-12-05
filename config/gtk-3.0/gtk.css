@@ -1,5 +1,5 @@
-/* Ink & Paper — warm monochrome for GTK3 apps using adw-gtk3.
-   Delete this file to revert (restore.sh does it for you). */
+/* Ink & Paper — GTK3 apps (adw-gtk3), DARK variant.
+   `ink-paper` copies this or gtk-light.css into ~/.config/gtk-3.0/gtk.css. */
 @define-color window_bg_color #1B1714;
 @define-color window_fg_color #E6DECD;
 @define-color view_bg_color #1B1714;
