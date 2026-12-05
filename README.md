@@ -1,73 +1,181 @@
-# Ink & Paper
+<p align="center">
+  <img src="docs/img/hero.png" alt="Ink & Paper — a warm-monochrome GNOME rice" width="100%">
+</p>
 
-A warm-monochrome GNOME rice for Fedora: manga / risograph zine meets a NieR:Automata HUD.
-Ink-brown and paper-cream instead of black and white, dot-matrix clock, line icons,
-hairline boxes, inverted menu highlights, and a Now Playing panel with synced lyrics.
+<p align="center">
+  <b>A warm-monochrome GNOME rice for Fedora: manga zine meets NieR:Automata HUD.</b><br>
+  Ink-brown and paper-cream instead of black and white. Dot-matrix numbers, pixel type, hairlines,
+  one red accent. Dark <i>and</i> light, on one switch.
+</p>
+
+<p align="center">
+  <code>Fedora 45</code> · <code>GNOME Shell 51</code> · <code>Wayland</code> · <code>user-level only</code> · <code>one-command on / off</code>
+</p>
+
+---
+
+## The desktop
+
+<img src="docs/img/desktop.png" alt="Desktop: dot-matrix clock, Now Playing panel with lyrics, zine wallpaper, music island, dock" width="100%">
+
+A desktop that reads like a page from a zine: a **dot-matrix clock**, a **Now Playing** panel with synced
+lyrics, a **music island** in the top bar where the clock used to be, a translucent **dock**, and a
+wallpaper laid out as a numbered comic panel.
+
+---
+
+## Palette
+
+<img src="docs/img/palette.png" alt="Ink & Paper dark palette and Paper & Ink light palette" width="100%">
+
+Two mirrored palettes. Warm blacks and warm creams, never pure `#000`/`#FFF`.
+**Riso red** is the only colour, and it is used about once per screen.
+
+| role | dark · *Ink & Paper* | light · *Paper & Ink* |
+|---|---|---|
+| background | `#1B1714` ink | `#ECE5D5` paper |
+| surfaces | `#241F1B` · `#2F2924` | `#E3DAC7` · `#D8CDB6` |
+| hairlines | `#463E36` rule | `#B8AC94` rule |
+| secondary text | `#8C8273` pencil | `#7A705F` pencil |
+| text | `#E6DECD` paper | `#1B1714` ink |
+| accent | `#D9483B` riso red | `#C23A2E` riso red |
+
+---
+
+## Type
+
+<img src="docs/img/type.png" alt="Doto, Departure Mono and Adwaita Mono specimens" width="100%">
+
+- **[Doto](https://github.com/oliverlalan/Doto)**: dot-matrix display face for every big number (clock, workspace stamp, lock screen, wallpaper issue numbers).
+- **[Departure Mono](https://departuremono.com)**: pixel monospace for the whole UI, terminal and editor.
+- **Adwaita Mono**: only for the media symbols the pixel font doesn't have.
+
+**Design rules:** hairlines over shadows · square corners (2px at most) · selection is *inversion*
+(paper on ink, ink on paper) · labels read like HUD readouts: `// NOW PLAYING`, `-- FILES --`, `PNL-03`.
+
+---
+
+## Windows
+
+<img src="docs/img/windows.png" alt="Window anatomy in dark and light: paper-label title bar, corner brackets, info strip" width="100%">
+
+- **Paper-label title bars.** Dark mode puts a cream label on an ink window; light mode inverts it. Window buttons are ink (or paper) dots on the left.
+- **Square corners and a hairline edge** that fades on unfocused windows.
+- **Corner brackets** mark the focused window like a targeting reticle (Ink HUD).
+- **An info strip** hangs under it with the app, size, workspace, RAM and time.
+
+Brackets and strip are drawn by GNOME Shell, so they work for *every* app: Firefox, VS Code and Spotify included.
+
+---
+
+## Motion
+
+| lock-on | open · close | workspaces |
+|:---:|:---:|:---:|
+| <img src="docs/img/lock-on.gif" alt="Brackets fly from one window to the next" width="100%"> | <img src="docs/img/open-close.gif" alt="CRT switch-on and riso-red glitch" width="100%"> | <img src="docs/img/workspace-stamp.gif" alt="Big dot-matrix workspace number" width="100%"> |
+| switching windows: the brackets fly to the new window and lock on | windows open like a CRT switching on and close with a riso-red signal glitch | a dot-matrix page number stamps the screen |
+
+*(Animations above are illustrations of the effects.)*
+
+---
+
+## Now Playing
+
+<img src="docs/img/now-playing.png" alt="Ink Player panel in dark and light, with cover, lyrics, progress and controls" width="100%">
+
+**Ink Player** is a small GNOME Shell extension in this repo:
+
+- **Inked album cover**: every cover is redrawn as an ink→paper duotone.
+- **Synced lyrics** from [LRCLIB](https://lrclib.net). The current line is in focus, the neighbouring lines are blurred, and the word being sung is in **bold**.
+- **Live updates**: it listens to the player instead of polling, so the cover and title change the instant the song does.
+- **`[▮▮▮▮░░░░]` progress** and boxed ⏮ ⏸ ⏭ buttons that invert on hover.
+- Works with **any MPRIS player**: Spotify, Firefox, mpv…
+
+---
+
+## Icons
+
+<img src="docs/img/icons.png" alt="Arcticons recoloured to cream (dark) and ink (light)" width="100%">
+
+[Arcticons](https://codeberg.org/Arcticons/Arcticons-Linux) line icons recoloured to the palette: cream lines in dark mode, ink lines in light.
+- **Gaps are filled in the same style.** Apps Arcticons doesn't cover first try other names, then GNOME's own line glyph, then a lettered square.
+- **New apps get theirs automatically.** A small watcher rebuilds icons a few seconds after any install.
+
+---
+
+## Wallpapers
+
+| dark | light |
+|:---:|:---:|
+| <img src="docs/img/wallpaper-dark.png" alt="Zine wallpaper, dark" width="100%"> | <img src="docs/img/wallpaper-light.png" alt="Zine wallpaper, light" width="100%"> |
+
+`ink-paper wallpaper` turns **any image** into a numbered zine page:
+- the art is inked as a duotone and framed as a comic panel
+- grain, dust and scratches are added
+- ink blocks fill the gutters, with a `PNL-07` label, leader lines to `0X37` callouts and a big dot-matrix issue number
+
+Every wallpaper gets a light twin, and GNOME swaps them with the mode. *(Art above is a generated demo; bring your own.)*
+
+```bash
+ink-paper wallpaper --all                        # every image in ~/Pictures/Wallpapers/source
+ink-paper wallpaper --all --light                # their light-mode twins
+ink-paper wallpaper --input art.jpg --number 6 --focus 0.6,0.5 --name YOURNAME
+ink-paper wallpaper --input art.jpg --mode full  # full-bleed version (great for the login screen)
+```
+
+---
+
+## Everything that's themed
 
 | | |
 |---|---|
-| Palette | ink `#1B1714` · ink-2 `#241F1B` · ink-3 `#2F2924` · rule `#463E36` · pencil `#8C8273` · paper `#E6DECD` · riso-red `#D9483B` |
-| Fonts | [Doto](https://github.com/oliverlalan/Doto) (clock), [Departure Mono](https://departuremono.com) (UI), Adwaita Mono (symbols) |
-| Made for | Fedora 45, GNOME Shell 51, Wayland |
+| **Shell** | Ink-HUD / Paper-HUD shell theme: hairline menus, inverted highlights, square quick-settings toggles, Doto lock-screen clock |
+| **Top bar** | clock removed; Dynamic Music Pill as a centred music island |
+| **Desktop** | Doto clock + date (Desktop Widgets), Ink Player, zine wallpaper |
+| **Windows** | libadwaita + adw-gtk3 recoloured, paper-label title bars, square corners |
+| **HUD** | Ink HUD: focus brackets, info strip, lock-on, workspace stamp |
+| **Motion** | Burn My Windows: CRT-on open, riso-red glitch close; slightly faster animations |
+| **Dock** | Dash to Dock at the bottom, translucent, auto-hide; Blur my Shell |
+| **Icons** | Arcticons-Ink / Arcticons-Paper + automatic gap filling |
+| **Terminal** | Ptyxis palette with light and dark halves |
+| **VS Code** *(optional)* | *Ink & Paper* / *Paper & Ink* themes, Departure Mono, minimal icons |
+| **Spotify** *(optional)* | Spicetify theme in both modes |
 
-## What you get
+---
 
-- **Desktop:** big Doto clock + date (Desktop Widgets), zine-style wallpapers made from your own images.
-- **Now Playing panel** (own extension, `ink-player@ink-paper.local`): inked album cover, synced lyrics from
-  [LRCLIB](https://lrclib.net) with the current line in focus, neighbours blurred and the sung word in bold,
-  progress bar, ⏮ ⏸ ⏭ buttons. Works with Spotify, Firefox, mpv and any MPRIS player.
-- **Top bar:** no clock, a music island in the middle (Dynamic Music Pill), Ink-HUD shell theme:
-  hairline menus, cream inverted highlights, Doto lock-screen clock.
-- **Windows:** cream "paper label" title bars, square corners with a hairline edge, ink-dot window buttons
-  on the left; adw-gtk3 + libadwaita recoloured to ink/paper;
-  Glide open/close animation (Burn My Windows), slightly faster animations.
-- **Ink HUD** (own extension, `ink-hud@ink-paper.local`): NieR-style corner brackets around the focused
-  window and an info strip under it (app, size, workspace, RAM, time). Works for every app.
-- **Dock:** Dash to Dock at the bottom, translucent ink, auto-hide; Blur my Shell.
-- **Icons:** Arcticons line icons recoloured to paper cream; apps it lacks get GNOME's line glyph or
-  a lettered square in the same style.
-- **Terminal:** Ptyxis "Ink & Paper" palette.
-- **Spotify (optional):** Spicetify theme in the same palette.
-- **VS Code (optional):** Ink & Paper colour theme, Departure Mono, minimal icons.
+## Light & dark
+
+Everything follows GNOME's own **Dark Style** switch (Quick Settings or Settings → Appearance),
+or run `ink-paper light` / `ink-paper dark`. GTK4 apps, the terminal, VS Code, Spotify, the wallpaper
+and the Ink extensions switch on their own. Ink HUD runs `ink-paper sync-mode` for the rest (shell theme,
+icons, clock, dock, GTK3 apps, music island).
+
+---
 
 ## Install
 
 ```bash
-git clone <this repo> ~/ink-paper
+git clone https://github.com/Odysseus707/ink-paper ~/ink-paper
 cd ~/ink-paper
 ./ink-paper install            # add --spotify and/or --vscode to theme those too
 ink-paper on
 ```
 Then log out and back in. If packages are missing, `install` prints the one `sudo dnf install ...`
-line to run yourself; nothing in here ever runs sudo.
+line to run yourself. Nothing here ever runs sudo.
 
-Everything is user-level: files go in `~/.local/share`, `~/.config` and GNOME settings. Nothing in
-`/usr`, `/etc`, GRUB, drivers or SELinux is touched.
-
-## Light & dark
-
-Two moods that follow GNOME's own **Dark Style** switch (Quick Settings, or Settings → Appearance):
-
-- **Ink & Paper** (dark): ink windows, cream title bars, cream line icons, dark zine wallpaper.
-- **Paper & Ink** (light): paper windows, ink title bars, ink line icons, paper zine wallpaper.
-
-GTK4 apps, the terminal, VS Code, Spotify, the wallpaper and the two Ink extensions switch by themselves;
-Ink HUD runs `ink-paper sync-mode` for the rest (shell theme, icons, clock, dock, GTK3 apps, music island).
-From a terminal: `ink-paper light` / `ink-paper dark`. Make light wallpapers with `ink-paper wallpaper --all --light`.
+Everything is **user-level**: files go in `~/.local/share`, `~/.config` and GNOME settings. Nothing in
+`/usr`, `/etc`, GRUB, drivers or SELinux is touched, so Fedora updates stay safe.
 
 ## Everyday use
 
 ```bash
 ink-paper on          # switch the look on (remembers your current settings first)
 ink-paper off         # put everything back exactly as it was
-ink-paper status      # what's installed, on or off
-ink-paper wallpaper --all          # turn images in ~/Pictures/Wallpapers/source into zine wallpapers
-ink-paper wallpaper --input art.jpg --number 6 --focus 0.6,0.5 --name YOURNAME
+ink-paper light|dark  # switch mode (same as GNOME's Dark Style toggle)
+ink-paper status      # what's installed, on or off, which mode
 ink-paper set-wallpaper ~/Pictures/Wallpapers/art-panel.png
 ink-paper uninstall   # turn off and remove the installed files
 ```
-New apps get matching icons automatically (a small watcher, `ink-icons.path`, reruns
-`~/.local/share/ink-paper/ink_icons.py` a few seconds after an install).
 After a Spotify update resets its theme, run `spicetify backup apply`.
 
 ## Login screen (optional, manual)
@@ -76,10 +184,22 @@ The login screen is a system file, so it is not part of this repo. Use the Flath
 *Login Manager Settings* (`io.github.realmazharhussain.GdmSettings`): Appearance → Background →
 Image → a `--mode full` wallpaper → Apply. Its menu has *Reset settings* to undo.
 
+## Repo layout
+
+```
+ink-paper                 the CLI: install / on / off / light / dark / wallpaper …
+config/                   GTK3 + GTK4 css, Ptyxis palette, window animations, icon watcher
+dconf/ink-paper.ini       every GNOME + extension setting the look uses
+extensions/               Ink Player (Now Playing) and Ink HUD (brackets, strip, stamp)
+themes/                   Ink-HUD (dark) and Paper-HUD (light) shell themes
+scripts/                  zine_wallpaper.py, ink_icons.py, nowplaying.py
+spotify/  vscode/         optional app themes
+```
+
 ## Credits & licences
 
-Code in this repo: MIT (see LICENSE). Downloaded at install time, not included here:
+Code in this repo: MIT (see [LICENSE](LICENSE)). Downloaded at install time, not included here:
 Doto and Departure Mono (SIL OFL 1.1), Arcticons (GPL-3.0), Papirus (GPL-3.0, from Fedora),
 extensions from extensions.gnome.org (their own licences), Spicetify (LGPL-2.1).
 Lyrics come from LRCLIB; only song title, artist, album and length are sent.
-Wallpaper art is yours to supply; none is included.
+README images are rendered design sheets; wallpaper art is yours to supply.

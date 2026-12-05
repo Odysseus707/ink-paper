@@ -3,3 +3,7 @@ __pycache__/
 *.png
 *.jpg
 *.vsix
+
+# README images are part of the repo
+!docs/img/*.png
+!docs/img/*.gif
