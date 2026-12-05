@@ -25,13 +25,14 @@ hairline boxes, inverted menu highlights, and a Now Playing panel with synced ly
   a lettered square in the same style.
 - **Terminal:** Ptyxis "Ink & Paper" palette.
 - **Spotify (optional):** Spicetify theme in the same palette.
+- **VS Code (optional):** Ink & Paper colour theme, Departure Mono, minimal icons.
 
 ## Install
 
 ```bash
 git clone <this repo> ~/ink-paper
 cd ~/ink-paper
-./ink-paper install            # add --spotify to also theme Spotify
+./ink-paper install            # add --spotify and/or --vscode to theme those too
 ink-paper on
 ```
 Then log out and back in. If packages are missing, `install` prints the one `sudo dnf install ...`

@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """ink-paper: the Ink & Paper GNOME rice, as one switch.
 
-  ink-paper install [--spotify] [--dry-run]   set everything up (once per machine)
+  ink-paper install [--spotify] [--vscode] [--dry-run]   set everything up (once per machine)
   ink-paper on                                 switch the look on
   ink-paper off                                switch back to how GNOME was before
   ink-paper status                             what's installed and whether it's on
@@ -347,6 +347,46 @@ def install_spotify():
         "replace_colors", "1", "overwrite_assets", "1", quiet=True)
 
 
+def install_vscode():
+    say("\n[vscode] VS Code (Flathub, user-level) + Ink & Paper theme")
+    if not out("flatpak", "info", "--user", "com.visualstudio.code") and \
+            not out("flatpak", "info", "com.visualstudio.code"):
+        run("flatpak", "remote-add", "--user", "--if-not-exists", "flathub",
+            "https://dl.flathub.org/repo/flathub.flatpakrepo")
+        run("flatpak", "install", "--user", "-y", "--noninteractive", "flathub", "com.visualstudio.code")
+    import zipfile
+    src = os.path.join(REPO, "vscode/ink-paper-theme")
+    pkg = json.load(open(os.path.join(src, "package.json")))
+    vsix = os.path.join(HOME, ".cache/ink-paper", f"ink-paper-theme-{pkg['version']}.vsix")
+    manifest = ('<?xml version="1.0" encoding="utf-8"?>'
+                '<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">'
+                f'<Metadata><Identity Language="en-US" Id="{pkg["name"]}" Version="{pkg["version"]}" Publisher="{pkg["publisher"]}"/>'
+                '<DisplayName>Ink &amp; Paper</DisplayName><Categories>Themes</Categories>'
+                '<Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.80.0"/></Properties></Metadata>'
+                '<Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>'
+                '<Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets>'
+                '</PackageManifest>')
+    types = ('<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+             '<Default Extension=".json" ContentType="application/json"/>'
+             '<Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>')
+    if DRY:
+        say(f"  would build {vsix} and install it")
+    else:
+        os.makedirs(os.path.dirname(vsix), exist_ok=True)
+        with zipfile.ZipFile(vsix, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("extension.vsixmanifest", manifest)
+            z.writestr("[Content_Types].xml", types)
+            for root, _, files in os.walk(src):
+                for f in files:
+                    z.write(os.path.join(root, f), "extension/" + os.path.relpath(os.path.join(root, f), src))
+        run("flatpak", "run", "com.visualstudio.code", "--install-extension", vsix, quiet=True)
+    user = os.path.join(HOME, ".var/app/com.visualstudio.code/config/Code/User/settings.json")
+    if os.path.exists(user) and not DRY:
+        say(f"  You already have VS Code settings; merge vscode/settings.json into {user} by hand if you like.")
+    else:
+        copy("vscode/settings.json", user)
+
+
 # ---------- install -----------------------------------------------------------
 def install_fonts():
     d = os.path.join(DATA, "fonts/ink-paper")
@@ -456,6 +496,8 @@ def cmd_install(args):
 
     if "--spotify" in args:
         install_spotify()
+    if "--vscode" in args:
+        install_vscode()
 
     link = os.path.join(HOME, ".local/bin/ink-paper")
     if not DRY and os.path.realpath(link) != os.path.realpath(__file__):

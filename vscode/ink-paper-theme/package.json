@@ -1,0 +1,15 @@
+{
+  "name": "ink-paper-theme",
+  "displayName": "Ink & Paper",
+  "description": "Warm monochrome theme matching the Ink & Paper GNOME rice.",
+  "version": "1.0.0",
+  "publisher": "ink-paper",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      { "label": "Ink & Paper", "uiTheme": "vs-dark", "path": "./themes/ink-paper-color-theme.json" }
+    ]
+  }
+}
