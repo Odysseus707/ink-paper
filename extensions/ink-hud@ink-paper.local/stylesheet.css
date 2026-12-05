@@ -10,12 +10,6 @@
   color: #1B1714; }
 .ink-hud-strip-dim { color: rgba(27, 23, 20, 0.6); }
 
-/* scan sweep on focus: faint trail ending in a bright line */
-.ink-hud-sweep {
-  background-gradient-direction: vertical;
-  background-gradient-start: rgba(230, 222, 205, 0);
-  background-gradient-end: rgba(230, 222, 205, 0.16);
-  border-bottom: 2px solid rgba(242, 236, 223, 0.9); }
 
 /* workspace stamp */
 .ink-hud-stamp {

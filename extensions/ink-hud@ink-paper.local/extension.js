@@ -1,7 +1,8 @@
 // Ink & Paper — Ink HUD: NieR-style "target lock" on the focused window.
 // Four paper corner brackets just outside the window and an info strip hanging
 // under its bottom edge. Drawn by GNOME Shell, so it works for every app.
-// Also: a scan line sweeps down a window when it gets focus, and switching
+// Also: when focus moves, the brackets fly from the old window to the new one
+// and lock on (like a reticle changing targets), and switching
 // workspaces flashes a big zine-style page number.
 
 import Clutter from 'gi://Clutter';
@@ -18,7 +19,6 @@ const LEN = 18;       // bracket arm length
 const THICK = 2;      // bracket thickness
 const STRIP_GAP = 6;  // space between window bottom and the strip
 const STRIP_H = 20;
-const SWEEP_H = 44;   // scan line + trail height
 
 function readRamPercent() {
     try {
@@ -57,12 +57,6 @@ export default class InkHudExtension extends Extension {
         this._strip.add_child(this._left);
         this._strip.add_child(this._right);
         this._root.add_child(this._strip);
-
-        // scan sweep: clipped to the window, a cream line with a faint trail
-        this._sweepClip = new St.Widget({clip_to_allocation: true});
-        this._sweep = new St.Widget({style_class: 'ink-hud-sweep', height: SWEEP_H, opacity: 0});
-        this._sweepClip.add_child(this._sweep);
-        this._root.add_child(this._sweepClip);
 
         global.window_group.add_child(this._root);
 
@@ -159,6 +153,11 @@ export default class InkHudExtension extends Extension {
             this._root.hide();
             return;
         }
+        // where each bracket bar is right now, to fly from there on a retarget
+        const retarget = animate && this._root.visible && this._root.opacity > 0;
+        const oldAbs = retarget ? this._brackets.flat().map(b =>
+            [this._root.x + b.x + b.translation_x, this._root.y + b.y + b.translation_y]) : null;
+
         const r = w.get_frame_rect();
         const x0 = r.x - GAP, y0 = r.y - GAP;
         const W = r.width + 2 * GAP, H = r.height + 2 * GAP;
@@ -180,11 +179,11 @@ export default class InkHudExtension extends Extension {
         this._strip.set_position(GAP, H - GAP + STRIP_GAP);
         this._strip.set_size(r.width, STRIP_H);
         this._updateText();
-        this._sweepClip.set_position(GAP, GAP);
-        this._sweepClip.set_size(r.width, r.height);
 
         this._restack();
-        if (!this._root.visible || animate) {
+        if (retarget) {
+            this._lockOn(oldAbs, x0, y0);
+        } else if (!this._root.visible || animate) {
             this._root.show();
             this._root.remove_all_transitions();
             this._root.opacity = 0;
@@ -193,21 +192,25 @@ export default class InkHudExtension extends Extension {
             this._root.ease({opacity: 255, scale_x: 1, scale_y: 1, duration: 160,
                 mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         }
-        if (animate)
-            this._runSweep(r.width, r.height);
     }
 
-    _runSweep(width, height) {
-        const s = this._sweep;
-        s.remove_all_transitions();
-        s.set_size(width, SWEEP_H);
-        s.translation_y = -SWEEP_H;
-        s.opacity = 255;
-        s.ease({translation_y: height, duration: Math.min(520, 260 + height / 4),
-            mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
-            onComplete: () => {
-                s.opacity = 0;
-            }});
+    // Brackets keep their old screen spots, then glide onto the new window;
+    // the info strip fades in once they've locked on.
+    _lockOn(oldAbs, x0, y0) {
+        this._root.remove_all_transitions();
+        this._root.opacity = 255;
+        this._root.scale_x = this._root.scale_y = 1;
+        this._brackets.flat().forEach((b, i) => {
+            b.remove_all_transitions();
+            b.translation_x = oldAbs[i][0] - (x0 + b.x);
+            b.translation_y = oldAbs[i][1] - (y0 + b.y);
+            b.ease({translation_x: 0, translation_y: 0, duration: 300,
+                mode: Clutter.AnimationMode.EASE_OUT_EXPO});
+        });
+        this._strip.remove_all_transitions();
+        this._strip.opacity = 0;
+        this._strip.ease({opacity: 255, delay: 200, duration: 160,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD});
     }
 
     _showStamp(index) {
