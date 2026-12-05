@@ -52,7 +52,8 @@ ink-paper wallpaper --input art.jpg --number 6 --focus 0.6,0.5 --name YOURNAME
 ink-paper set-wallpaper ~/Pictures/Wallpapers/art-panel.png
 ink-paper uninstall   # turn off and remove the installed files
 ```
-After installing new apps, run `~/.local/share/ink-paper/ink_icons.py` to give them matching icons.
+New apps get matching icons automatically (a small watcher, `ink-icons.path`, reruns
+`~/.local/share/ink-paper/ink_icons.py` a few seconds after an install).
 After a Spotify update resets its theme, run `spicetify backup apply`.
 
 ## Login screen (optional, manual)

@@ -1,0 +1,11 @@
+# Ink & Paper: give newly installed apps icons in the Arcticons-Ink style.
+[Unit]
+Description=Ink & Paper: match icons for installed apps
+
+[Service]
+Type=oneshot
+# let the installer finish writing its files first
+ExecStartPre=/usr/bin/sleep 8
+ExecStart=/usr/bin/python3 -I %h/.local/share/ink-paper/ink_icons.py
+ExecStartPost=/usr/bin/touch %h/.local/share/icons/Arcticons-Ink %h/.local/share/icons/Arcticons-Ink/scalable/apps
+Nice=10

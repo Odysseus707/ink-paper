@@ -491,8 +491,15 @@ def cmd_install(args):
         if not DRY:
             os.chmod(os.path.join(scripts, s), 0o755)
 
-    say("\n[icons] matching icons for your installed apps")
+    say("\n[icons] matching icons for your installed apps (+ a watcher for new ones)")
     run(sys.executable, "-I", os.path.join(scripts, "ink_icons.py"), check=False)
+    units = os.path.join(CONF, "systemd/user")
+    for u in ("ink-icons.path", "ink-icons.service"):
+        copy(f"config/systemd/{u}", os.path.join(units, u))
+    if not DRY:
+        os.makedirs(os.path.join(DATA, "flatpak/exports/share/applications"), exist_ok=True)
+    run("systemctl", "--user", "daemon-reload", check=False)
+    run("systemctl", "--user", "enable", "--now", "ink-icons.path", check=False, quiet=True)
 
     if "--spotify" in args:
         install_spotify()
@@ -517,6 +524,9 @@ def cmd_uninstall():
     if os.path.exists(ON_FLAG):
         cmd_off()
     say("Removing installed Ink & Paper files")
+    run("systemctl", "--user", "disable", "--now", "ink-icons.path", check=False, quiet=True)
+    for u in ("ink-icons.path", "ink-icons.service"):
+        remove(os.path.join(CONF, "systemd/user", u))
     for p in (os.path.join(DATA, "themes/Ink-HUD"),
               os.path.join(DATA, "icons/Arcticons-Ink"),
               os.path.join(DATA, "icons/Papirus-Ink"),

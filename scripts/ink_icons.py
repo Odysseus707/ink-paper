@@ -108,7 +108,8 @@ SYMBOLIC_ROOTS = ["/usr/share/icons/hicolor", "/usr/share/icons/Adwaita",
 
 
 def installed_apps():
-    """(name, icon) for every visible app."""
+    """{icon: (name, aliases)} for every visible app. Aliases are other names
+    Arcticons might file the same app under (desktop id, program, short id)."""
     apps = {}
     for d in DESKTOP_DIRS:
         for f in glob.glob(os.path.join(d, "*.desktop")):
@@ -124,8 +125,26 @@ def installed_apps():
                 continue
             icon = e.get("Icon", "")
             if icon and not icon.startswith("/"):
-                apps[icon] = e.get("Name", icon)
+                name = e.get("Name", icon)
+                desk = os.path.basename(f)[:-len(".desktop")]
+                exe = os.path.basename((e.get("Exec", "").split() or [""])[0])
+                slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+                aliases = [desk, desk.lower(), e.get("StartupWMClass", "").lower(), exe,
+                           icon.lower(), icon.split(".")[-1].lower(), desk.split(".")[-1].lower(),
+                           slug, slug.replace("-", ""), slug.replace("-", "_")]
+                if exe in ("flatpak", "env", "sh", "bash"):
+                    aliases.remove(exe)
+                apps[icon] = (name, [a for a in dict.fromkeys(aliases) if a and a != icon])
     return apps
+
+
+def real_arcticon(name):
+    """Path of a genuine Arcticons icon called `name`, or None."""
+    path = os.path.join(ARC, name + ".svg")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        return None if MARK in f.read() else path
 
 
 def find_symbolic(icon):
@@ -164,13 +183,18 @@ def letter_svg(name):
 def fill_arcticons_gaps():
     if not os.path.isdir(ARC):
         return
-    glyphs, letters = [], []
-    for icon, name in sorted(installed_apps().items()):
+    glyphs, letters, matched = [], [], []
+    for icon, (name, aliases) in sorted(installed_apps().items()):
         out = os.path.join(ARC, icon + ".svg")
-        if os.path.lexists(out):
-            with open(out, encoding="utf-8", errors="ignore") as f:
-                if MARK not in f.read():
-                    continue                      # a real Arcticons icon: keep it
+        if os.path.lexists(out) and real_arcticon(icon):
+            continue                              # a real Arcticons icon: keep it
+        alias = next((a for a in aliases if real_arcticon(a)), None)
+        if alias:                                 # Arcticons has it under another name
+            if os.path.lexists(out):
+                os.remove(out)
+            os.symlink(alias + ".svg", out)
+            matched.append(f"{name} ({alias})")
+            continue
         sym = find_symbolic(icon)
         try:
             svg = glyph_svg(sym) if sym else letter_svg(name)
@@ -181,7 +205,10 @@ def fill_arcticons_gaps():
         with open(out, "w", encoding="utf-8") as f:
             f.write(svg)
         (glyphs if sym else letters).append(name)
-    print(f"Arcticons-Ink gaps: {len(glyphs)} line glyphs, {len(letters)} letter icons")
+    print(f"Arcticons-Ink gaps: {len(matched)} matched by other name, "
+          f"{len(glyphs)} line glyphs, {len(letters)} letter icons")
+    if matched:
+        print("  matched: " + ", ".join(matched))
     if glyphs:
         print("  glyphs: " + ", ".join(glyphs))
     if letters:

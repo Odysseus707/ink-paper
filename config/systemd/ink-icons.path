@@ -1,0 +1,14 @@
+# Ink & Paper: rebuild matching icons whenever an app is installed or removed.
+[Unit]
+Description=Ink & Paper: watch for newly installed apps
+
+[Path]
+PathChanged=/usr/share/applications
+PathChanged=/var/lib/flatpak/exports/share/applications
+PathChanged=%h/.local/share/flatpak/exports/share/applications
+PathChanged=%h/.local/share/applications
+TriggerLimitIntervalSec=30
+TriggerLimitBurst=4
+
+[Install]
+WantedBy=default.target
