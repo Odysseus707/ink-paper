@@ -4,10 +4,10 @@
 @define-color window_fg_color #E6DECD;
 @define-color view_bg_color #1B1714;
 @define-color view_fg_color #E6DECD;
-@define-color headerbar_bg_color #2F2924;
-@define-color headerbar_fg_color #E6DECD;
-@define-color headerbar_backdrop_color #241F1B;
-@define-color headerbar_border_color #463E36;
+@define-color headerbar_bg_color #E6DECD;
+@define-color headerbar_fg_color #1B1714;
+@define-color headerbar_backdrop_color #A39A88;
+@define-color headerbar_border_color #1B1714;
 @define-color sidebar_bg_color #241F1B;
 @define-color sidebar_fg_color #E6DECD;
 @define-color sidebar_backdrop_color #211C18;
@@ -18,3 +18,23 @@
 @define-color dialog_bg_color #241F1B;
 @define-color dialog_fg_color #E6DECD;
 @define-color borders #463E36;
+
+/* square corners, hairline paper edge */
+decoration { border-radius: 0;
+  box-shadow: 0 0 0 1px rgba(230, 222, 205, 0.30), 0 10px 28px rgba(0, 0, 0, 0.55); }
+decoration:backdrop {
+  box-shadow: 0 0 0 1px rgba(230, 222, 205, 0.14), 0 6px 18px rgba(0, 0, 0, 0.40); }
+.maximized decoration, .fullscreen decoration, .tiled decoration { box-shadow: none; }
+window.csd, headerbar, .titlebar, window.csd > .titlebar { border-radius: 0; }
+
+/* cream title bar */
+headerbar, .titlebar { background-color: #E6DECD; color: #1B1714; box-shadow: inset 0 -1px #1B1714; }
+headerbar:backdrop, .titlebar:backdrop { background-color: #A39A88; color: #1B1714; }
+headerbar .title { letter-spacing: 1px; font-weight: normal; }
+
+/* window buttons: ink dots with cream glyphs */
+headerbar button.titlebutton, .titlebar button.titlebutton {
+  background-color: #1B1714; color: #E6DECD; border-radius: 100%;
+  min-width: 18px; min-height: 18px; padding: 2px; margin: 0 2px; }
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background-color: #463E36; }
+headerbar:backdrop button.titlebutton { background-color: rgba(27, 23, 20, 0.55); }

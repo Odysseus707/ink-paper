@@ -3,8 +3,10 @@
 :root {
   --window-bg-color: #1B1714;  --window-fg-color: #E6DECD;
   --view-bg-color: #1B1714;    --view-fg-color: #E6DECD;
-  --headerbar-bg-color: #2F2924;  --headerbar-fg-color: #E6DECD;
-  --headerbar-backdrop-color: #241F1B;  --headerbar-border-color: #463E36;
+  --headerbar-bg-color: #E6DECD;  --headerbar-fg-color: #1B1714;
+  --headerbar-backdrop-color: #A39A88;  --headerbar-border-color: #1B1714;
+  --headerbar-shade-color: rgba(27, 23, 20, 0.25);
+  --window-radius: 0px;
   --sidebar-bg-color: #241F1B;  --sidebar-fg-color: #E6DECD;
   --sidebar-backdrop-color: #211C18;  --sidebar-border-color: #463E36;
   --secondary-sidebar-bg-color: #211C18;  --secondary-sidebar-fg-color: #E6DECD;
@@ -15,3 +17,33 @@
   --thumbnail-bg-color: #241F1B;  --thumbnail-fg-color: #E6DECD;
   --border-color: #463E36;
 }
+
+/* ---------- window frame: square corners, hairline paper edge ---------- */
+window.csd, window.csd > .background { border-radius: 0; }
+window.csd {
+  box-shadow: 0 0 0 1px rgba(230, 222, 205, 0.30), 0 10px 28px rgba(0, 0, 0, 0.55); }
+window.csd:backdrop {
+  box-shadow: 0 0 0 1px rgba(230, 222, 205, 0.14), 0 6px 18px rgba(0, 0, 0, 0.40); }
+window.maximized, window.fullscreen, window.tiled, window.tiled-left, window.tiled-right,
+window.tiled-top, window.tiled-bottom { box-shadow: none; }
+
+/* ---------- title bars: cream "paper label" across the whole top ---------- */
+headerbar, headerbar.flat, .top-bar, .sidebar-pane .top-bar, .sidebar-pane headerbar {
+  background-color: #E6DECD;
+  color: #1B1714;
+  box-shadow: inset 0 -1px #1B1714; }
+headerbar:backdrop, headerbar.flat:backdrop, .top-bar:backdrop {
+  background-color: #A39A88;
+  color: #1B1714; }
+headerbar .title, windowtitle .title { letter-spacing: 1px; font-weight: normal; }
+headerbar .subtitle, windowtitle .subtitle { color: rgba(27, 23, 20, 0.65); }
+
+/* window buttons: ink dots with cream glyphs */
+windowcontrols > button > image {
+  background-color: #1B1714;
+  color: #E6DECD;
+  border-radius: 100%;
+  padding: 3px; }
+windowcontrols > button:hover > image { background-color: #463E36; }
+windowcontrols > button:active > image { background-color: #2F2924; }
+headerbar:backdrop windowcontrols > button > image { background-color: rgba(27, 23, 20, 0.55); }

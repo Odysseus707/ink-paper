@@ -47,7 +47,7 @@ EGO_EXTENSIONS = [
     "user-theme@gnome-shell-extensions.gcampax.github.com",
     "dynamic-music-pill@andbal",
 ]
-LOCAL_EXTENSIONS = ["ink-player@ink-paper.local"]
+LOCAL_EXTENSIONS = ["ink-player@ink-paper.local", "ink-hud@ink-paper.local"]
 EXTENSIONS = EGO_EXTENSIONS + LOCAL_EXTENSIONS
 
 # settings `on` changes; `off` puts these back exactly as they were

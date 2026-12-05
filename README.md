@@ -18,8 +18,11 @@ hairline boxes, inverted menu highlights, and a Now Playing panel with synced ly
   progress bar, ⏮ ⏸ ⏭ buttons. Works with Spotify, Firefox, mpv and any MPRIS player.
 - **Top bar:** no clock, a music island in the middle (Dynamic Music Pill), Ink-HUD shell theme:
   hairline menus, cream inverted highlights, Doto lock-screen clock.
-- **Windows:** adw-gtk3 + libadwaita recoloured to ink/paper, macOS-style buttons on the left,
+- **Windows:** cream "paper label" title bars, square corners with a hairline edge, ink-dot window buttons
+  on the left; adw-gtk3 + libadwaita recoloured to ink/paper;
   Glide open/close animation (Burn My Windows), slightly faster animations.
+- **Ink HUD** (own extension, `ink-hud@ink-paper.local`): NieR-style corner brackets around the focused
+  window and an info strip under it (app, size, workspace, RAM, time). Works for every app.
 - **Dock:** Dash to Dock at the bottom, translucent ink, auto-hide; Blur my Shell.
 - **Icons:** Arcticons line icons recoloured to paper cream; apps it lacks get GNOME's line glyph or
   a lettered square in the same style.

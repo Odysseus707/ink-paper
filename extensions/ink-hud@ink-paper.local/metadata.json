@@ -1,0 +1,7 @@
+{
+  "uuid": "ink-hud@ink-paper.local",
+  "name": "Ink HUD",
+  "description": "Ink & Paper: NieR-style corner brackets around the focused window and an info strip under it (app, size, workspace, RAM, time). Self-written; delete this folder to remove.",
+  "shell-version": ["51"],
+  "version": 1
+}
