@@ -139,7 +139,7 @@ def lyrics_for(artist, title, album, seconds):
     import hashlib, json, re, subprocess
     d = os.path.join(CACHE, "lyrics")
     os.makedirs(d, exist_ok=True)
-    key = hashlib.sha1(f"{artist}|{title}".lower().encode()).hexdigest()[:16]
+    key = "v2-" + hashlib.sha1(f"{artist}|{title}".lower().encode()).hexdigest()[:16]
     path = os.path.join(d, key + ".json")
     if os.path.exists(path):
         return json.load(open(path))
@@ -174,7 +174,19 @@ def lyrics_for(artist, title, album, seconds):
     for raw in ((hit or {}).get("syncedLyrics") or "").splitlines():
         m = re.match(r"\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)", raw)
         if m:
-            lines.append([round((int(m[1]) * 60 + float(m[2])) * 1000), m[3].strip()])
+            start = round((int(m[1]) * 60 + float(m[2])) * 1000)
+            body = m[3]
+            # enhanced LRC: "<00:12.34> word <00:12.80> word" gives real word timing
+            tags = list(re.finditer(r"<(\d+):(\d+(?:\.\d+)?)>\s*([^<]*)", body))
+            if tags:
+                words = []
+                for t in tags:
+                    for w in t[3].split():
+                        words.append([round((int(t[1]) * 60 + float(t[2])) * 1000), w])
+                text = " ".join(w for _, w in words)
+                lines.append([start, text, words])
+            else:
+                lines.append([start, body.strip()])
     out = {"instrumental": bool((hit or {}).get("instrumental")), "lines": lines}
     json.dump(out, open(path, "w"))
     return out

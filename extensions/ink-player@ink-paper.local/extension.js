@@ -190,6 +190,10 @@ export default class InkPlayerExtension extends Extension {
                         return;
                     entry.proxy = proxy;
                     entry.sigId = proxy.connect('g-properties-changed', () => this._refresh());
+                    entry.seekId = proxy.connect('g-signal', (_p, _s, signal) => {
+                        if (signal === 'Seeked' && proxy === this._current)
+                            this._updatePosition();
+                    });
                     this._refresh();
                 } catch (e) {
                     console.log(`ink-player: ${name}: ${e}`);
@@ -203,6 +207,8 @@ export default class InkPlayerExtension extends Extension {
             return;
         if (entry.proxy && entry.sigId)
             entry.proxy.disconnect(entry.sigId);
+        if (entry.proxy && entry.seekId)
+            entry.proxy.disconnect(entry.seekId);
         this._players.delete(name);
         this._refresh();
     }
@@ -354,17 +360,46 @@ export default class InkPlayerExtension extends Extension {
     }
 
     // Spread each line's time over its words by length (LRCLIB has no word timing).
+    // Word timing: real per-word times when the lyrics carry them (enhanced
+    // LRC); otherwise estimated from syllables, since LRCLIB only times lines.
     _prepare(lines) {
-        const out = lines.map(([t, text]) => ({t: t * 1000, text}));
+        const syllables = w => {
+            const v = w.toLowerCase().replace(/[^a-zÀ-ɏ]/g, '')
+                .replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '')
+                .match(/[aeiouyÀ-ɏ]{1,2}/g);
+            return Math.max(1, v ? v.length : Math.ceil(w.length / 3));
+        };
+        const out = lines.map(([t, text, timed]) => ({t: t * 1000, text, timed}));
         out.forEach((line, i) => {
-            const next = i + 1 < out.length ? out[i + 1].t : line.t + 5e6;
+            const next = i + 1 < out.length ? out[i + 1].t : line.t + 6e6;
+            if (Array.isArray(line.timed) && line.timed.length) {
+                // real timing; words sharing one timestamp are spread to the next one
+                const ws = line.timed.map(([ms, w]) => ({w, start: ms * 1000}));
+                for (let k = 0; k < ws.length;) {
+                    let j = k;
+                    while (j + 1 < ws.length && ws[j + 1].start === ws[k].start)
+                        j++;
+                    const until = j + 1 < ws.length ? ws[j + 1].start
+                        : Math.min(next, ws[k].start + 700e3 * (j - k + 1));
+                    const step = (until - ws[k].start) / (j - k + 1);
+                    for (let m = k; m <= j; m++) {
+                        ws[m].start = ws[k].start + step * (m - k);
+                        ws[m].end = ws[m].start + step;
+                    }
+                    k = j + 1;
+                }
+                line.words = ws;
+                return;
+            }
             const words = line.text.split(/\s+/).filter(Boolean);
-            const chars = words.reduce((n, w) => n + w.length + 1, 0) || 1;
-            // sing at most ~90 ms per character; long gaps are a pause, not slow singing
-            const span = Math.min(next - line.t, chars * 90e3 + 400e3) * 0.92;
+            // weight = syllables, plus a breath after commas and other pauses
+            const weight = words.map(w => syllables(w) + (/[,;:—-]$/.test(w) ? 0.8 : 0));
+            const total = weight.reduce((a, b) => a + b, 0) || 1;
+            // ~4.5 syllables a second is typical singing; a longer gap is a pause
+            const span = Math.min((next - line.t) * 0.94, total * 220e3 + 250e3);
             let at = line.t;
-            line.words = words.map(w => {
-                const d = span * (w.length + 1) / chars;
+            line.words = words.map((w, k) => {
+                const d = span * weight[k] / total;
                 const word = {w, start: at, end: at + d};
                 at += d;
                 return word;
@@ -387,7 +422,7 @@ export default class InkPlayerExtension extends Extension {
         const L = this._lyrics;
         if (!L || !L.length || !this._panel?.visible)
             return;
-        const now = this._estimate();
+        const now = this._estimate() + 80e3;
         let i = -1;
         for (let k = 0; k < L.length && L[k].t <= now; k++)
             i = k;
