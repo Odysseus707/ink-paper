@@ -1,6 +1,8 @@
 // Ink & Paper — Ink HUD: NieR-style "target lock" on the focused window.
 // Four paper corner brackets just outside the window and an info strip hanging
 // under its bottom edge. Drawn by GNOME Shell, so it works for every app.
+// Also: a scan line sweeps down a window when it gets focus, and switching
+// workspaces flashes a big zine-style page number.
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
@@ -16,6 +18,7 @@ const LEN = 18;       // bracket arm length
 const THICK = 2;      // bracket thickness
 const STRIP_GAP = 6;  // space between window bottom and the strip
 const STRIP_H = 20;
+const SWEEP_H = 44;   // scan line + trail height
 
 function readRamPercent() {
     try {
@@ -55,7 +58,24 @@ export default class InkHudExtension extends Extension {
         this._strip.add_child(this._right);
         this._root.add_child(this._strip);
 
+        // scan sweep: clipped to the window, a cream line with a faint trail
+        this._sweepClip = new St.Widget({clip_to_allocation: true});
+        this._sweep = new St.Widget({style_class: 'ink-hud-sweep', height: SWEEP_H, opacity: 0});
+        this._sweepClip.add_child(this._sweep);
+        this._root.add_child(this._sweepClip);
+
         global.window_group.add_child(this._root);
+
+        // workspace stamp
+        this._stamp = new St.BoxLayout({style_class: 'ink-hud-stamp',
+            orientation: Clutter.Orientation.VERTICAL, visible: false, reactive: false});
+        this._stampNum = new St.Label({style_class: 'ink-hud-stamp-num',
+            x_align: Clutter.ActorAlign.CENTER});
+        this._stampLabel = new St.Label({style_class: 'ink-hud-stamp-label', text: '// WORKSPACE',
+            x_align: Clutter.ActorAlign.CENTER});
+        this._stamp.add_child(this._stampNum);
+        this._stamp.add_child(this._stampLabel);
+        Main.layoutManager.uiGroup.add_child(this._stamp);
 
         global.display.connectObject(
             'notify::focus-window', () => this._track(global.display.focus_window, true),
@@ -66,7 +86,10 @@ export default class InkHudExtension extends Extension {
             'hidden', () => this._update(),
             this);
         global.window_manager.connectObject(
-            'switch-workspace', () => this._update(), this);
+            'switch-workspace', (_wm, _from, to) => {
+                this._update();
+                this._showStamp(to);
+            }, this);
 
         this._tick = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
             this._updateText();
@@ -86,6 +109,8 @@ export default class InkHudExtension extends Extension {
         global.window_manager.disconnectObject(this);
         this._root?.destroy();
         this._root = null;
+        this._stamp?.destroy();
+        this._stamp = null;
         this._brackets = null;
     }
 
@@ -155,6 +180,8 @@ export default class InkHudExtension extends Extension {
         this._strip.set_position(GAP, H - GAP + STRIP_GAP);
         this._strip.set_size(r.width, STRIP_H);
         this._updateText();
+        this._sweepClip.set_position(GAP, GAP);
+        this._sweepClip.set_size(r.width, r.height);
 
         this._restack();
         if (!this._root.visible || animate) {
@@ -166,6 +193,44 @@ export default class InkHudExtension extends Extension {
             this._root.ease({opacity: 255, scale_x: 1, scale_y: 1, duration: 160,
                 mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         }
+        if (animate)
+            this._runSweep(r.width, r.height);
+    }
+
+    _runSweep(width, height) {
+        const s = this._sweep;
+        s.remove_all_transitions();
+        s.set_size(width, SWEEP_H);
+        s.translation_y = -SWEEP_H;
+        s.opacity = 255;
+        s.ease({translation_y: height, duration: Math.min(520, 260 + height / 4),
+            mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
+            onComplete: () => {
+                s.opacity = 0;
+            }});
+    }
+
+    _showStamp(index) {
+        const st = this._stamp;
+        if (!st)
+            return;
+        const mon = Main.layoutManager.primaryMonitor;
+        this._stampNum.text = String(index + 1).padStart(2, '0');
+        st.remove_all_transitions();
+        st.show();
+        const [, natW] = st.get_preferred_width(-1);
+        const [, natH] = st.get_preferred_height(natW);
+        st.set_position(Math.round(mon.x + (mon.width - natW) / 2),
+            Math.round(mon.y + (mon.height - natH) / 2));
+        st.opacity = 0;
+        st.translation_y = 12;
+        st.ease({opacity: 255, translation_y: 0, duration: 140,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onComplete: () => {
+                st.ease({opacity: 0, delay: 480, duration: 260,
+                    mode: Clutter.AnimationMode.EASE_IN_QUAD,
+                    onComplete: () => st.hide()});
+            }});
     }
 
     _updateText() {

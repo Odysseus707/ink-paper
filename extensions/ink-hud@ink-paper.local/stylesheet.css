@@ -9,3 +9,28 @@
   font-size: 9pt;
   color: #1B1714; }
 .ink-hud-strip-dim { color: rgba(27, 23, 20, 0.6); }
+
+/* scan sweep on focus: faint trail ending in a bright line */
+.ink-hud-sweep {
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(230, 222, 205, 0);
+  background-gradient-end: rgba(230, 222, 205, 0.16);
+  border-bottom: 2px solid rgba(242, 236, 223, 0.9); }
+
+/* workspace stamp */
+.ink-hud-stamp {
+  background-color: rgba(27, 23, 20, 0.78);
+  border: 1px solid #463E36;
+  border-radius: 2px;
+  padding: 18px 44px 16px 44px;
+  spacing: 2px; }
+.ink-hud-stamp-num {
+  font-family: "Doto";
+  font-weight: 800;
+  font-size: 84pt;
+  color: #E6DECD; }
+.ink-hud-stamp-label {
+  font-family: "Departure Mono";
+  font-size: 11pt;
+  color: #8C8273;
+  letter-spacing: 2px; }

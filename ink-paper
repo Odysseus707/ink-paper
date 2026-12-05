@@ -484,7 +484,9 @@ def cmd_install(args):
     say("\n[files] theme, terminal palette, window animation, scripts")
     copy("themes/Ink-HUD", os.path.join(DATA, "themes/Ink-HUD"))
     copy("config/ptyxis/ink-paper.palette", os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"))
-    copy("config/burn-my-windows/ink-paper.conf", os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"))
+    remove(os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"))   # old single Glide profile
+    for prof in ("ink-paper-open.conf", "ink-paper-close.conf"):
+        copy(f"config/burn-my-windows/{prof}", os.path.join(CONF, "burn-my-windows/profiles", prof))
     scripts = os.path.join(DATA, "ink-paper")
     for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py"):
         copy(f"scripts/{s}", os.path.join(scripts, s))
@@ -532,6 +534,8 @@ def cmd_uninstall():
               os.path.join(DATA, "icons/Papirus-Ink"),
               os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"),
               os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"),
+              os.path.join(CONF, "burn-my-windows/profiles/ink-paper-open.conf"),
+              os.path.join(CONF, "burn-my-windows/profiles/ink-paper-close.conf"),
               os.path.join(CONF, "spicetify/Themes/InkPaper"),
               os.path.join(DATA, "fonts/ink-paper"),
               *[os.path.join(DATA, "gnome-shell/extensions", e) for e in LOCAL_EXTENSIONS],
