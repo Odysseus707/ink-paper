@@ -1,0 +1,42 @@
+/* Ink & Paper — Spotify (Spicetify) theme. Undo: spicetify restore */
+@font-face { font-family: "Departure Mono"; src: local("Departure Mono"); }
+:root, body, button, input, .encore-text, [class*="encore-text"] {
+  font-family: "Departure Mono", monospace !important;
+  letter-spacing: 0 !important; }
+
+/* sharp HUD corners everywhere */
+*, *::before, *::after { border-radius: 2px !important; }
+img[class*="Avatar"], [data-testid="user-widget-avatar"] img { border-radius: 2px !important; }
+
+/* panels: hairline boxes instead of rounded cards */
+.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .main-nowPlayingBar-container,
+#Desktop_LeftSidebar_Id, .Root__now-playing-bar {
+  background: #1B1714 !important; }
+.Root__main-view, .Root__nav-bar > *, .Root__right-sidebar > * {
+  border: 1px solid #463E36 !important; }
+.main-topBar-background, .main-entityHeader-backgroundColor,
+.main-actionBarBackground-background, [class*="backgroundColor"] {
+  background: #1B1714 !important; background-image: none !important; }
+.main-entityHeader-overlay, .main-actionBarBackground-background { background-image: none !important; }
+
+/* play buttons: cream square with ink glyph, no green */
+.main-playButton-PlayButton button span, [data-testid="play-button"] span,
+.main-playPauseButton-button, [data-testid="control-button-playpause"] {
+  background-color: #E6DECD !important; color: #1B1714 !important; }
+[data-testid="control-button-playpause"] svg, .main-playButton-PlayButton svg { fill: #1B1714 !important; }
+
+/* progress & volume bars: cream fill */
+.x-progressBar-fillColor, [data-testid="progress-bar"] div[style] { background-color: #E6DECD !important; }
+.x-progressBar-sliderArea, .progress-bar__slider { background-color: rgba(230,222,205,.15) !important; }
+
+/* hover = inverted highlight, like the shell menus */
+.main-contextMenu-menuItemButton:hover, .main-contextMenu-menuItemButton:focus {
+  background: #E6DECD !important; color: #1B1714 !important; }
+.main-contextMenu-menu { background: #241F1B !important; border: 1px solid #463E36 !important; }
+
+/* active / liked green -> cream */
+[aria-checked="true"] svg, .main-trackList-active, .main-trackList-playingIcon,
+[class*="active"] > svg { color: #E6DECD !important; fill: #E6DECD !important; }
+
+/* scrollbars */
+.os-scrollbar-handle, ::-webkit-scrollbar-thumb { background: #463E36 !important; }

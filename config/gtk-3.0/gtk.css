@@ -1,0 +1,20 @@
+/* Ink & Paper — warm monochrome for GTK3 apps using adw-gtk3.
+   Delete this file to revert (restore.sh does it for you). */
+@define-color window_bg_color #1B1714;
+@define-color window_fg_color #E6DECD;
+@define-color view_bg_color #1B1714;
+@define-color view_fg_color #E6DECD;
+@define-color headerbar_bg_color #2F2924;
+@define-color headerbar_fg_color #E6DECD;
+@define-color headerbar_backdrop_color #241F1B;
+@define-color headerbar_border_color #463E36;
+@define-color sidebar_bg_color #241F1B;
+@define-color sidebar_fg_color #E6DECD;
+@define-color sidebar_backdrop_color #211C18;
+@define-color card_bg_color #241F1B;
+@define-color card_fg_color #E6DECD;
+@define-color popover_bg_color #2F2924;
+@define-color popover_fg_color #E6DECD;
+@define-color dialog_bg_color #241F1B;
+@define-color dialog_fg_color #E6DECD;
+@define-color borders #463E36;

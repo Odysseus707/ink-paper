@@ -1,0 +1,17 @@
+/* Ink & Paper — warm monochrome for GTK4/libadwaita apps.
+   Delete this file to revert (restore.sh does it for you). */
+:root {
+  --window-bg-color: #1B1714;  --window-fg-color: #E6DECD;
+  --view-bg-color: #1B1714;    --view-fg-color: #E6DECD;
+  --headerbar-bg-color: #2F2924;  --headerbar-fg-color: #E6DECD;
+  --headerbar-backdrop-color: #241F1B;  --headerbar-border-color: #463E36;
+  --sidebar-bg-color: #241F1B;  --sidebar-fg-color: #E6DECD;
+  --sidebar-backdrop-color: #211C18;  --sidebar-border-color: #463E36;
+  --secondary-sidebar-bg-color: #211C18;  --secondary-sidebar-fg-color: #E6DECD;
+  --secondary-sidebar-backdrop-color: #1E1A16;
+  --card-bg-color: #241F1B;    --card-fg-color: #E6DECD;
+  --popover-bg-color: #2F2924; --popover-fg-color: #E6DECD;
+  --dialog-bg-color: #241F1B;  --dialog-fg-color: #E6DECD;
+  --thumbnail-bg-color: #241F1B;  --thumbnail-fg-color: #E6DECD;
+  --border-color: #463E36;
+}

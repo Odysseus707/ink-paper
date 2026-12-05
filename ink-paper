@@ -1,0 +1,555 @@
+#!/usr/bin/python3 -I
+"""ink-paper: the Ink & Paper GNOME rice, as one switch.
+
+  ink-paper install [--spotify] [--dry-run]   set everything up (once per machine)
+  ink-paper on                                 switch the look on
+  ink-paper off                                switch back to how GNOME was before
+  ink-paper status                             what's installed and whether it's on
+  ink-paper wallpaper [options]                make zine wallpapers (see --help)
+  ink-paper set-wallpaper FILE                 use FILE as the Ink & Paper wallpaper
+  ink-paper uninstall                          turn off and remove installed files
+
+User-level only: nothing outside your home folder is changed, no sudo is run.
+Needs Fedora with GNOME Shell 51 (other versions: extensions may not match).
+"""
+import configparser
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+REPO = os.path.dirname(os.path.realpath(__file__))
+HOME = os.path.expanduser("~")
+DATA = os.path.join(HOME, ".local/share")
+CONF = os.path.join(HOME, ".config")
+STATE = os.path.join(HOME, ".local/state/ink-paper")
+OFF_INI = os.path.join(STATE, "off.ini")
+ON_FLAG = os.path.join(STATE, "on")
+WALL_FILE = os.path.join(STATE, "wallpaper")
+MARKER = "Ink & Paper"
+DRY = False
+
+PACKAGES = ["adw-gtk3-theme", "papirus-icon-theme", "papirus-icon-theme-dark",
+            "python3-pillow", "python3-numpy", "pipx"]
+
+# extensions.gnome.org extensions, installed with gext (gnome-extensions-cli)
+EGO_EXTENSIONS = [
+    "dash-to-dock@micxgx.gmail.com",
+    "blur-my-shell@aunetx",
+    "appindicatorsupport@rgcjonas.gmail.com",
+    "just-perfection-desktop@just-perfection",
+    "burn-my-windows@schneegans.github.com",
+    "azclock@azclock.gitlab.com",
+    "user-theme@gnome-shell-extensions.gcampax.github.com",
+    "dynamic-music-pill@andbal",
+]
+LOCAL_EXTENSIONS = ["ink-player@ink-paper.local"]
+EXTENSIONS = EGO_EXTENSIONS + LOCAL_EXTENSIONS
+
+# settings `on` changes; `off` puts these back exactly as they were
+KEYS = [
+    "/org/gnome/desktop/interface/gtk-theme",
+    "/org/gnome/desktop/interface/color-scheme",
+    "/org/gnome/desktop/interface/accent-color",
+    "/org/gnome/desktop/interface/font-name",
+    "/org/gnome/desktop/interface/monospace-font-name",
+    "/org/gnome/desktop/interface/icon-theme",
+    "/org/gnome/desktop/wm/preferences/button-layout",
+    "/org/gnome/desktop/background/picture-uri",
+    "/org/gnome/desktop/background/picture-uri-dark",
+    "/org/gnome/desktop/background/picture-options",
+    "/org/gnome/shell/enabled-extensions",
+    "/org/gnome/shell/disabled-extensions",
+]
+DIRS = [f"/org/gnome/shell/extensions/{d}/" for d in
+        ("dash-to-dock", "blur-my-shell", "appindicator", "just-perfection",
+         "burn-my-windows", "azclock", "user-theme", "dynamic-music-pill")]
+
+FONTS = {
+    "Doto[ROND,wght].ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf",
+    "Doto-OFL.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/doto/OFL.txt",
+}
+DEPARTURE_ZIP = "https://github.com/rektdeckard/departure-mono/releases/download/v1.500/DepartureMono-1.500.zip"
+ARCTICONS_TAR = "https://codeberg.org/Arcticons/Arcticons-Linux/releases/download/15.3.2.1/arcticons-15.3.2.1.tar.gz"
+SPICETIFY_TAR = "https://github.com/spicetify/cli/releases/download/v2.46.7/spicetify-2.46.7-linux-amd64.tar.gz"
+SPOTIFY_FLATPAK_DIR = os.path.join(DATA, "flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify/")
+SPOTIFY_FLAGS = os.path.join(HOME, ".var/app/com.spotify.Client/config/spotify-flags.conf")
+
+
+# ---------- small helpers ---------------------------------------------------
+def say(msg):
+    print(msg, flush=True)
+
+
+def run(*cmd, check=True, quiet=False, **kw):
+    if DRY:
+        say("  would run: " + " ".join(cmd))
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+    r = subprocess.run(cmd, text=True, capture_output=quiet, **kw)
+    if check and r.returncode != 0:
+        raise SystemExit(f"Failed: {' '.join(cmd)}" + (f"\n{r.stderr}" if quiet and r.stderr else ""))
+    return r
+
+
+def out(*cmd):
+    r = subprocess.run(cmd, text=True, capture_output=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def copy(src, dst):
+    """Copy a file or folder from the repo into place (replacing ours)."""
+    src = os.path.join(REPO, src)
+    if DRY:
+        say(f"  would copy {os.path.relpath(src, REPO)} -> {dst}")
+        return
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if os.path.isdir(src):
+        if os.path.isdir(dst):
+            shutil.rmtree(dst)
+        shutil.copytree(src, dst, symlinks=True)
+    else:
+        shutil.copy2(src, dst)
+
+
+def remove(path):
+    if not os.path.lexists(path):
+        return
+    if DRY:
+        say(f"  would remove {path}")
+    elif os.path.isdir(path) and not os.path.islink(path):
+        shutil.rmtree(path)
+    else:
+        os.remove(path)
+
+
+def is_ours(path):
+    try:
+        with open(path, errors="ignore") as f:
+            return MARKER in f.read(4096)
+    except OSError:
+        return False
+
+
+def download(url, dst):
+    run("curl", "-sfL", "--max-time", "300", "-o", dst, url)
+
+
+def gv_list(items):
+    """A string list as dconf text (typed when empty, so dconf can read it)."""
+    return "[" + ", ".join("'" + i.replace("'", "\\'") + "'" for i in items) + "]" if items else "@as []"
+
+
+def gnome_version():
+    m = re.search(r"(\d+)", out("gnome-shell", "--version"))
+    return int(m[1]) if m else 0
+
+
+def ptyxis_profile():
+    uuid = out("gsettings", "get", "org.gnome.Ptyxis", "default-profile-uuid").strip("'")
+    return f"/org/gnome/Ptyxis/Profiles/{uuid}/" if uuid else None
+
+
+def all_keys():
+    keys = list(KEYS)
+    prof = ptyxis_profile()
+    if prof:
+        keys.append(prof + "palette")
+    return keys
+
+
+# ---------- on / off ---------------------------------------------------------
+def save_off_state():
+    """Remember the current (pre-rice) values of everything `on` changes."""
+    lines = ["# Settings from before `ink-paper on`; `ink-paper off` restores them.", ""]
+    by_dir = {}
+    for k in all_keys():
+        v = out("dconf", "read", k)
+        if v:
+            d, name = k.rsplit("/", 1)
+            by_dir.setdefault(d, []).append(f"{name}={v}")
+    for d, kv in by_dir.items():
+        lines += [f"[{d.strip('/')}]"] + kv + [""]
+    for d in DIRS:
+        dump = out("dconf", "dump", d)
+        for line in dump.splitlines():
+            m = re.match(r"^\[(.*)\]$", line)
+            if m:
+                sub = m[1]
+                lines.append(f"[{d.strip('/')}" + ("" if sub == "/" else "/" + sub) + "]")
+            else:
+                lines.append(line)
+        lines.append("")
+    if DRY:
+        say(f"  would save current settings to {OFF_INI}")
+        return
+    os.makedirs(STATE, exist_ok=True)
+    with open(OFF_INI, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def dconf_load(text):
+    if DRY:
+        say("  would load settings with dconf")
+        return
+    subprocess.run(["dconf", "load", "/"], input=text, text=True, check=True)
+
+
+def gtk_css_on():
+    for v in ("gtk-3.0", "gtk-4.0"):
+        dst = os.path.join(CONF, v, "gtk.css")
+        if os.path.exists(dst) and not is_ours(dst):
+            say(f"  keeping your own {dst} as gtk.css.before-ink")
+            if not DRY:
+                os.replace(dst, dst + ".before-ink")
+        copy(f"config/{v}/gtk.css", dst)
+
+
+def gtk_css_off():
+    for v in ("gtk-3.0", "gtk-4.0"):
+        dst = os.path.join(CONF, v, "gtk.css")
+        if is_ours(dst):
+            remove(dst)
+        if os.path.exists(dst + ".before-ink") and not DRY:
+            os.replace(dst + ".before-ink", dst)
+
+
+def wallpaper_uri():
+    try:
+        path = open(WALL_FILE).read().strip()
+    except OSError:
+        path = ""
+    if not path:
+        made = sorted(glob.glob(os.path.join(HOME, "Pictures/Wallpapers/*-panel.png")))
+        path = made[0] if made else ""
+    if path and os.path.exists(path):
+        return "file://" + path
+    return None
+
+
+def cmd_on():
+    if os.path.exists(ON_FLAG):
+        say("Ink & Paper is already on. (Run `ink-paper off` first to re-save your old settings.)")
+        return
+    say("Saving your current settings so `off` can restore them")
+    save_off_state()
+
+    say("Applying Ink & Paper settings")
+    text = open(os.path.join(REPO, "dconf/ink-paper.ini")).read().replace("@HOME@", HOME)
+    enabled = out("gsettings", "get", "org.gnome.shell", "enabled-extensions")
+    try:
+        current = json.loads(enabled.replace("'", '"').replace("@as ", "")) if enabled else []
+    except ValueError:
+        current = []
+    installed = set(os.listdir(os.path.join(DATA, "gnome-shell/extensions"))) \
+        if os.path.isdir(os.path.join(DATA, "gnome-shell/extensions")) else set()
+    want = [e for e in EXTENSIONS if e in installed]
+    exts = current + [e for e in want if e not in current]
+    exts = [e for e in exts if e != "background-logo@fedorahosted.org"]
+    text += "\n[org/gnome/shell]\nenabled-extensions=" + gv_list(exts) + "\n"
+    disabled = out("gsettings", "get", "org.gnome.shell", "disabled-extensions")
+    if disabled and "[" in disabled:
+        try:
+            dis = json.loads(disabled.replace("'", '"').replace("@as ", ""))
+            text += "disabled-extensions=" + gv_list([d for d in dis if d not in want]) + "\n"
+        except ValueError:
+            pass
+    uri = wallpaper_uri()
+    if uri:
+        text += (f"\n[org/gnome/desktop/background]\npicture-uri='{uri}'\n"
+                 f"picture-uri-dark='{uri}'\npicture-options='zoom'\n")
+    prof = ptyxis_profile()
+    if prof:
+        text += f"\n[{prof.strip('/')}]\npalette='ink-paper'\n"
+    dconf_load(text)
+    gtk_css_on()
+
+    if os.path.isdir(os.path.dirname(SPOTIFY_FLAGS)) or shutil.which("spicetify") \
+            or os.path.exists(os.path.join(HOME, ".local/bin/spicetify")):
+        spotify_on()
+
+    if not DRY:
+        os.makedirs(STATE, exist_ok=True)
+        open(ON_FLAG, "w").close()
+    say("\nInk & Paper is ON. Log out and back in if extensions don't appear right away.")
+
+
+def cmd_off():
+    if not os.path.exists(OFF_INI):
+        raise SystemExit("No saved settings to go back to (was `ink-paper on` ever run?).")
+    say("Putting your previous settings back")
+    for k in all_keys():
+        run("dconf", "reset", k)
+    for d in DIRS:
+        run("dconf", "reset", "-f", d)
+    dconf_load(open(OFF_INI).read())
+    gtk_css_off()
+    spotify_off()
+    remove(ON_FLAG)
+    say("\nInk & Paper is OFF. Log out and back in to fully unload extensions.")
+
+
+# ---------- spotify -----------------------------------------------------------
+def spicetify():
+    p = os.path.join(HOME, ".local/bin/spicetify")
+    return p if os.path.exists(p) else shutil.which("spicetify")
+
+
+def spotify_on():
+    if os.path.isdir(os.path.dirname(SPOTIFY_FLAGS)):
+        copy("spotify/spotify-flags.conf", SPOTIFY_FLAGS)
+    sp = spicetify()
+    if sp and os.path.isdir(SPOTIFY_FLATPAK_DIR):
+        say("Theming Spotify (quit Spotify first for this to stick)")
+        run("flatpak", "kill", "com.spotify.Client", check=False, quiet=True)
+        if run(sp, "backup", "apply", check=False, quiet=True).returncode != 0:
+            run(sp, "apply", check=False, quiet=True)
+
+
+def spotify_off():
+    if is_ours(SPOTIFY_FLAGS):
+        remove(SPOTIFY_FLAGS)
+    sp = spicetify()
+    if sp:
+        run("flatpak", "kill", "com.spotify.Client", check=False, quiet=True)
+        run(sp, "restore", check=False, quiet=True)
+
+
+def install_spotify():
+    say("\n[spotify] user-level Spotify + Spicetify theme")
+    if not out("flatpak", "info", "--user", "com.spotify.Client"):
+        run("flatpak", "remote-add", "--user", "--if-not-exists", "flathub",
+            "https://dl.flathub.org/repo/flathub.flatpakrepo")
+        run("flatpak", "install", "--user", "-y", "--noninteractive", "flathub", "com.spotify.Client")
+    run("flatpak", "override", "--user", "--socket=x11", "com.spotify.Client")
+    sdir = os.path.join(DATA, "spicetify")
+    if not os.path.exists(os.path.join(sdir, "spicetify")):
+        with tempfile.TemporaryDirectory() as t:
+            download(SPICETIFY_TAR, os.path.join(t, "s.tgz"))
+            os.makedirs(sdir, exist_ok=True)
+            run("tar", "xzf", os.path.join(t, "s.tgz"), "-C", sdir)
+    link = os.path.join(HOME, ".local/bin/spicetify")
+    if not DRY and not os.path.exists(link):
+        os.makedirs(os.path.dirname(link), exist_ok=True)
+        os.symlink(os.path.join(sdir, "spicetify"), link)
+    copy("spotify/InkPaper", os.path.join(CONF, "spicetify/Themes/InkPaper"))
+    sp = link if os.path.exists(link) else os.path.join(sdir, "spicetify")
+    prefs = os.path.join(HOME, ".var/app/com.spotify.Client/config/spotify/prefs")
+    if not os.path.exists(prefs):
+        say("  Open Spotify once and log in, then run `ink-paper install --spotify` again.")
+        return
+    run(sp, "-c", check=False, quiet=True)
+    run(sp, "config", "spotify_path", SPOTIFY_FLATPAK_DIR, "prefs_path", prefs,
+        "current_theme", "InkPaper", "color_scheme", "Ink", "inject_css", "1",
+        "replace_colors", "1", "overwrite_assets", "1", quiet=True)
+
+
+# ---------- install -----------------------------------------------------------
+def install_fonts():
+    d = os.path.join(DATA, "fonts/ink-paper")
+    say("\n[fonts] Doto, Departure Mono (OFL), into " + d)
+    if not DRY:
+        os.makedirs(d, exist_ok=True)
+    for name, url in FONTS.items():
+        if not os.path.exists(os.path.join(d, name)):
+            download(url, os.path.join(d, name))
+    if not os.path.exists(os.path.join(d, "DepartureMono-Regular.otf")):
+        import zipfile
+        with tempfile.TemporaryDirectory() as t:
+            z = os.path.join(t, "dm.zip")
+            download(DEPARTURE_ZIP, z)
+            if not DRY:
+                with zipfile.ZipFile(z) as zf:
+                    for n in zf.namelist():
+                        base = os.path.basename(n)
+                        if base == "DepartureMono-Regular.otf" or base.upper().startswith("LICENSE"):
+                            target = "DepartureMono-LICENSE.txt" if base.upper().startswith("LICENSE") else base
+                            with zf.open(n) as src, open(os.path.join(d, target), "wb") as dst:
+                                dst.write(src.read())
+    run("fc-cache", "-f", d, quiet=True)
+
+
+def install_arcticons():
+    dst = os.path.join(DATA, "icons/Arcticons-Ink")
+    if os.path.exists(os.path.join(dst, "index.theme")):
+        say("\n[icons] Arcticons-Ink already built")
+        return
+    say("\n[icons] Arcticons (GPL-3.0, codeberg.org/Arcticons) recoloured to paper cream")
+    if DRY:
+        say(f"  would download {ARCTICONS_TAR} and build {dst}")
+        return
+    with tempfile.TemporaryDirectory() as t:
+        download(ARCTICONS_TAR, os.path.join(t, "a.tar"))
+        run("tar", "xf", os.path.join(t, "a.tar"), "-C", t)
+        src = next(iter(glob.glob(os.path.join(t, "**/arcticons-dark"), recursive=True)), None)
+        if not src:
+            raise SystemExit("Arcticons download didn't contain arcticons-dark")
+        ctx = {"apps": "Applications", "places": "Places", "categories": "Categories",
+               "mimetypes": "MimeTypes", "devices": "Devices"}
+        os.makedirs(os.path.join(dst, "scalable"))
+        for c in ctx:
+            shutil.copytree(os.path.join(src, "scalable", c), os.path.join(dst, "scalable", c), symlinks=True)
+    for f in glob.glob(os.path.join(dst, "scalable/*/*.svg")):
+        if os.path.islink(f):
+            if not os.path.exists(f):
+                os.remove(f)
+            continue
+        s = open(f, encoding="utf-8", errors="ignore").read()
+        s2 = re.sub(r"#(fff|ffffff)(?![0-9a-fA-F])", "#E6DECD", s, flags=re.I).replace("stroke:#000000", "stroke:#E6DECD")
+        if s2 != s:
+            open(f, "w", encoding="utf-8").write(s2)
+    dirs = [f"scalable/{c}" for c in ctx]
+    lines = ["[Icon Theme]", "Name=Arcticons-Ink",
+             f"Comment=Arcticons line icons in paper cream ({MARKER}). From codeberg.org/Arcticons/Arcticons-Linux, GPL-3.0.",
+             "Inherits=Papirus-Ink,Papirus-Dark,Papirus,Adwaita,hicolor",
+             "Directories=" + ",".join(dirs), ""]
+    for c, d in zip(ctx, dirs):
+        lines += [f"[{d}]", f"Context={ctx[c]}", "Size=48", "MinSize=1", "MaxSize=512", "Type=Scalable", ""]
+    open(os.path.join(dst, "index.theme"), "w").write("\n".join(lines))
+
+
+def install_extensions():
+    say("\n[extensions] from extensions.gnome.org (with gext) + the local Ink Player")
+    gext = shutil.which("gext") or os.path.join(HOME, ".local/bin/gext")
+    if not os.path.exists(gext):
+        run("pipx", "install", "gnome-extensions-cli")
+    have = set(os.listdir(os.path.join(DATA, "gnome-shell/extensions"))) \
+        if os.path.isdir(os.path.join(DATA, "gnome-shell/extensions")) else set()
+    for e in EGO_EXTENSIONS:
+        if e not in have:
+            run(gext, "install", e, check=False)
+    for e in LOCAL_EXTENSIONS:
+        copy(f"extensions/{e}", os.path.join(DATA, "gnome-shell/extensions", e))
+
+
+def cmd_install(args):
+    v = gnome_version()
+    say(f"Ink & Paper installer (GNOME Shell {v or '?'})")
+    if v and v != 51:
+        say(f"  Note: made for GNOME 51. On {v}, extensions install their matching versions,\n"
+            "  but the Ink Player and shell theme are untested there.")
+    missing = [p for p in PACKAGES if subprocess.run(["rpm", "-q", p], capture_output=True).returncode]
+    if missing:
+        say("\nA few Fedora packages are needed first. Run this yourself, then re-run install:\n"
+            f"  sudo dnf install {' '.join(missing)}")
+        raise SystemExit(1)
+
+    install_fonts()
+    install_arcticons()
+    install_extensions()
+
+    say("\n[files] theme, terminal palette, window animation, scripts")
+    copy("themes/Ink-HUD", os.path.join(DATA, "themes/Ink-HUD"))
+    copy("config/ptyxis/ink-paper.palette", os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"))
+    copy("config/burn-my-windows/ink-paper.conf", os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"))
+    scripts = os.path.join(DATA, "ink-paper")
+    for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py"):
+        copy(f"scripts/{s}", os.path.join(scripts, s))
+        if not DRY:
+            os.chmod(os.path.join(scripts, s), 0o755)
+
+    say("\n[icons] matching icons for your installed apps")
+    run(sys.executable, "-I", os.path.join(scripts, "ink_icons.py"), check=False)
+
+    if "--spotify" in args:
+        install_spotify()
+
+    link = os.path.join(HOME, ".local/bin/ink-paper")
+    if not DRY and os.path.realpath(link) != os.path.realpath(__file__):
+        os.makedirs(os.path.dirname(link), exist_ok=True)
+        if os.path.lexists(link):
+            os.remove(link)
+        os.symlink(os.path.realpath(__file__), link)
+
+    say("\nInstalled. Next:\n"
+        "  1. ink-paper on\n"
+        "  2. Log out and back in (GNOME loads new extensions at login)\n"
+        "  3. Wallpapers: put images in ~/Pictures/Wallpapers/source and run\n"
+        "       ink-paper wallpaper --all   then   ink-paper set-wallpaper <file>")
+
+
+def cmd_uninstall():
+    if os.path.exists(ON_FLAG):
+        cmd_off()
+    say("Removing installed Ink & Paper files")
+    for p in (os.path.join(DATA, "themes/Ink-HUD"),
+              os.path.join(DATA, "icons/Arcticons-Ink"),
+              os.path.join(DATA, "icons/Papirus-Ink"),
+              os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"),
+              os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"),
+              os.path.join(CONF, "spicetify/Themes/InkPaper"),
+              os.path.join(DATA, "fonts/ink-paper"),
+              *[os.path.join(DATA, "gnome-shell/extensions", e) for e in LOCAL_EXTENSIONS],
+              *[os.path.join(DATA, "ink-paper", s) for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py")],
+              os.path.join(HOME, ".local/bin/ink-paper")):
+        remove(p)
+    say("Done. Left in place: extensions from extensions.gnome.org (now off; remove them in\n"
+        "Extension Manager if you like), Spotify/Spicetify, your wallpapers and packages.")
+
+
+def cmd_status():
+    on = os.path.exists(ON_FLAG)
+    say(f"Ink & Paper: {'ON' if on else 'OFF'}   (GNOME Shell {gnome_version() or '?'})")
+    checks = {
+        "fonts": os.path.exists(os.path.join(DATA, "fonts/ink-paper/DepartureMono-Regular.otf")),
+        "icons": os.path.exists(os.path.join(DATA, "icons/Arcticons-Ink/index.theme")),
+        "shell theme": os.path.exists(os.path.join(DATA, "themes/Ink-HUD/gnome-shell/gnome-shell.css")),
+        "spotify theme": os.path.isdir(os.path.join(CONF, "spicetify/Themes/InkPaper")),
+    }
+    for k, v in checks.items():
+        say(f"  {k:14} {'yes' if v else 'no'}")
+    have = set(os.listdir(os.path.join(DATA, "gnome-shell/extensions"))) \
+        if os.path.isdir(os.path.join(DATA, "gnome-shell/extensions")) else set()
+    missing = [e for e in EXTENSIONS if e not in have]
+    say(f"  extensions     {len(EXTENSIONS) - len(missing)}/{len(EXTENSIONS)} installed"
+        + (f" (missing: {', '.join(missing)})" if missing else ""))
+    w = wallpaper_uri()
+    say(f"  wallpaper      {w[7:] if w else 'none yet'}")
+
+
+def cmd_set_wallpaper(args):
+    if not args or not os.path.exists(args[0]):
+        raise SystemExit("Usage: ink-paper set-wallpaper /path/to/image.png")
+    path = os.path.abspath(args[0])
+    os.makedirs(STATE, exist_ok=True)
+    open(WALL_FILE, "w").write(path)
+    if os.path.exists(ON_FLAG):
+        uri = "file://" + path
+        for k in ("picture-uri", "picture-uri-dark"):
+            run("gsettings", "set", "org.gnome.desktop.background", k, uri)
+    say(f"Wallpaper set to {path}")
+
+
+def main():
+    global DRY
+    args = sys.argv[1:]
+    if "--dry-run" in args:
+        DRY = True
+        args.remove("--dry-run")
+        say("(dry run: nothing will change)")
+    cmd = args[0] if args else "help"
+    rest = args[1:]
+    if cmd == "install":
+        cmd_install(rest)
+    elif cmd == "on":
+        cmd_on()
+    elif cmd == "off":
+        cmd_off()
+    elif cmd == "status":
+        cmd_status()
+    elif cmd == "uninstall":
+        cmd_uninstall()
+    elif cmd == "set-wallpaper":
+        cmd_set_wallpaper(rest)
+    elif cmd == "wallpaper":
+        os.execv(sys.executable, [sys.executable, "-I",
+                                  os.path.join(REPO, "scripts/zine_wallpaper.py"), *rest])
+    else:
+        say(__doc__)
+
+
+if __name__ == "__main__":
+    main()

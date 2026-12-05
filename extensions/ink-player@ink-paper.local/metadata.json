@@ -1,0 +1,7 @@
+{
+  "uuid": "ink-player@ink-paper.local",
+  "name": "Ink Player",
+  "description": "Ink & Paper: Now Playing HUD panel on the desktop with cover, progress and controls. Works with any MPRIS player, Spotify first. Self-written; delete this folder to remove.",
+  "shell-version": ["51"],
+  "version": 1
+}

@@ -1,0 +1,24 @@
+# Ink & Paper — warm monochrome palette for Ptyxis (delete this file to remove)
+[Palette]
+Name=Ink & Paper
+Background=#1B1714
+Foreground=#E6DECD
+Cursor=#E6DECD
+TitlebarBackground=#2F2924
+TitlebarForeground=#E6DECD
+Color0=#1B1714
+Color1=#D9483B
+Color2=#8F9670
+Color3=#CBB07A
+Color4=#7F8A93
+Color5=#A08490
+Color6=#849A93
+Color7=#E6DECD
+Color8=#4E453C
+Color9=#E8645A
+Color10=#A9AF88
+Color11=#DEC592
+Color12=#98A3AC
+Color13=#B89CA8
+Color14=#9DB2AB
+Color15=#F2ECDF
