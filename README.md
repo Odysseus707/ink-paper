@@ -211,7 +211,12 @@ The login screen is a system file, so this repo never touches it. It does build 
 Ink-HUD + square, hairline login-box styles merged into one file). Plain Ink-HUD can't be used there,
 because it builds on the very theme the login screen tool replaces.
 
-Apply it with the Flathub app *Login Manager Settings* (`io.github.realmazharhussain.GdmSettings`):
+That app only lists themes from system folders, so first copy it there yourself (undo with
+`sudo rm -r /usr/local/share/themes/Ink-HUD-GDM`):
+```bash
+sudo install -d /usr/local/share/themes && sudo cp -r ~/.local/share/themes/Ink-HUD-GDM /usr/local/share/themes/
+```
+Then in the Flathub app *Login Manager Settings* (`io.github.realmazharhussain.GdmSettings`):
 Appearance → Shell theme → **Ink-HUD-GDM**, and Background → Image → a `--mode full` wallpaper → Apply.
 Its menu has *Reset settings* to undo. The login screen can't read fonts from your home folder,
 so it uses Adwaita Mono unless you install Doto and Departure Mono system-wide.
