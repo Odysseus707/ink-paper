@@ -9,6 +9,7 @@
                                                (GNOME's own Dark Style toggle does the same)
   ink-paper sync-mode                          re-apply the current light/dark mode
   ink-paper prompt A|B|C                       terminal prompt: bracket, HUD strip or minimal
+  ink-paper portrait IMAGE --crop X0,Y0,X1,Y1  dot-matrix portrait for the terminal readout
   ink-paper wallpaper [options]                make zine wallpapers (see --help)
   ink-paper set-wallpaper FILE                 use FILE as the Ink & Paper wallpaper
   ink-paper uninstall                          turn off and remove installed files
@@ -593,7 +594,7 @@ def cmd_install(args):
     for prof in ("ink-paper-open.conf", "ink-paper-close.conf"):
         copy(f"config/burn-my-windows/{prof}", os.path.join(CONF, "burn-my-windows/profiles", prof))
     scripts = os.path.join(DATA, "ink-paper")
-    for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py"):
+    for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py", "dot_portrait.py"):
         copy(f"scripts/{s}", os.path.join(scripts, s))
         if not DRY:
             os.chmod(os.path.join(scripts, s), 0o755)
@@ -651,7 +652,8 @@ def cmd_uninstall():
               os.path.join(CONF, "spicetify/Themes/InkPaper"),
               os.path.join(DATA, "fonts/ink-paper"),
               *[os.path.join(DATA, "gnome-shell/extensions", e) for e in LOCAL_EXTENSIONS],
-              *[os.path.join(DATA, "ink-paper", s) for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py")],
+              *[os.path.join(DATA, "ink-paper", s) for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py",
+                                                            "dot_portrait.py", "portrait.txt")],
               *[dst for _, dst in SHELL_FILES],
               os.path.join(CONF, "ink-paper/prompt"),
               os.path.join(HOME, ".local/bin/ink-paper")):
@@ -712,6 +714,12 @@ def main():
         cmd_status()
     elif cmd in ("light", "dark"):
         cmd_set_mode(cmd)
+    elif cmd == "portrait":
+        if not rest:
+            raise SystemExit("usage: ink-paper portrait IMAGE --crop X0,Y0,X1,Y1 (fractions 0..1), "
+                             "--cols 40 --rows 20, --threshold 0.45, --lines 0, --preview out.png")
+        subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/dot_portrait.py"), *rest], check=True)
+        say("Open a new terminal to see it.")
     elif cmd == "prompt":
         cmd_prompt(rest)
     elif cmd == "sync-mode":

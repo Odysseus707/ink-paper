@@ -39,8 +39,35 @@ logo=(
     " ▪  ▪  ▪  ▪   "
     "▪▪▪  ▪▪ ▪ ▪   "
 )
+cols=${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}
+portrait="$HOME/.local/share/ink-paper/portrait.txt"
+header="${R}■${N}${F} PNL-00 // TERMINAL${N}"
+echo
+
+if [[ -r $portrait ]] && (( cols >= 74 )); then
+    # portrait on the left (like Fedora's logo), one column of readings on the right
+    mapfile -t art <"$portrait"
+    aw=0; for l in "${art[@]}"; do (( ${#l} > aw )) && aw=${#l}; done
+    info=("$header" "")
+    for kv in "OS|$os" "UP|$up" "CPU|$cpu" "TEMP|$temp" "RAM|$ram" "DISK|$disk" "SHELL|$shell" "KERN|$kern"; do
+        info+=("${F}┃ $(printf '%-7s' "${kv%%|*}")${N}${kv#*|}")
+    done
+    info+=("")
+    for l in "${logo[@]}"; do info+=("$l"); done
+    top=$(( (${#art[@]} - ${#info[@]}) / 2 )); (( top < 0 )) && top=0
+    n=$(( ${#art[@]} > ${#info[@]} + top ? ${#art[@]} : ${#info[@]} + top ))
+    for (( i = 0; i < n; i++ )); do
+        a=${art[i]:-}
+        j=$(( i - top ))
+        r=""; (( j >= 0 && j < ${#info[@]} )) && r=${info[j]}
+        printf ' %s%*s   %s\n' "$a" $(( aw - ${#a} )) "" "$r"
+    done
+    echo
+    exit 0
+fi
+
 rows=(
-    "${R}■${N}${F} PNL-00 // TERMINAL${N}"
+    "$header"
     "$(printf "${F}┃${N} ${F}%-6s${N}%-16s ${F}┃${N} ${F}%-5s${N}%s" OS "$os" UP "$up")"
     "$(printf "${F}┃${N} ${F}%-6s${N}%-16s ${F}┃${N} ${F}%-5s${N}%s" CPU "$cpu" TEMP "$temp")"
     "$(printf "${F}┃${N} ${F}%-6s${N}%-16s ${F}┃${N} ${F}%-5s${N}%s" RAM "$ram" DISK "$disk")"
@@ -48,8 +75,6 @@ rows=(
 )
 # visible width of the info column, so the logo lines up
 width=42
-cols=${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}
-echo
 for i in "${!rows[@]}"; do
     line=${rows[i]}
     plain=$(sed -E 's/\x1b\[[0-9;]*m//g' <<<"$line")

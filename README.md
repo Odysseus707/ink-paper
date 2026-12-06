@@ -107,7 +107,8 @@ Brackets and strip are drawn by GNOME Shell, so they work for *every* app: Firef
 
 <img src="docs/img/terminal.png" alt="Ptyxis in dark and light: boot readout, bracket prompt, ink ls colours" width="100%">
 
-- **Boot readout**: every new terminal opens with a `PNL-00 // TERMINAL` readout (OS, uptime, CPU, temperature, RAM, disk) next to a dot-matrix **I&P**. It's plain bash reading `/proc`, so there's no delay.
+- **Boot readout**: every new terminal opens with a `PNL-00 // TERMINAL` readout (OS, uptime, CPU, temperature, RAM, disk) and a dot-matrix **I&P**. It's plain bash reading `/proc`, so there's no delay.
+- **Dot portrait**: like Fedora's logo, but drawn from *your* wallpaper. `ink-paper portrait art.jpg --crop 0.58,0.27,0.81,0.64` turns the inked part of an image into braille dots (2×4 per character, evenly spaced like Doto), which sit beside the readout.
 - **Ink `ls` colours**: folders in bold, programs underlined in tan, links faint, broken links red. No more bright blue and green.
 - **Calm terminal**: a steady block cursor, no beep, 92% glass and a little more padding.
 
@@ -217,7 +218,7 @@ config/                   GTK3 + GTK4 css, Ptyxis palette, window animations, ic
 dconf/ink-paper.ini       every GNOME + extension setting the look uses
 extensions/               Ink Player (Now Playing) and Ink HUD (brackets, strip, stamp)
 themes/                   Ink-HUD (dark) and Paper-HUD (light) shell themes
-scripts/                  zine_wallpaper.py, ink_icons.py, nowplaying.py
+scripts/                  zine_wallpaper.py, ink_icons.py, nowplaying.py, dot_portrait.py
 shell/                    terminal: prompt (bash + fish), boot readout
 spotify/  vscode/         optional app themes
 ```

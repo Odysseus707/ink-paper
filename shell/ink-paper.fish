@@ -118,7 +118,7 @@ function fish_prompt
             printf '%s › ' $l
         case '*'
             set -l l "$F┌$N $B$path$N"
-            test -n "$branch"; and set l "$l  $F[$N$branch$D$F]$N"
+            test -n "$branch"; and set l "$l  $F"'['"$N$branch$D$F"']'"$N"
             set -l r ''
             test -n "$took"; and set r "$F""took $took$N  "
             test -n "$fail"; and set r "$r$R$fail$N  "
