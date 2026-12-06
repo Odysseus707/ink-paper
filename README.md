@@ -206,9 +206,15 @@ After a Spotify update resets its theme, run `spicetify backup apply`.
 
 ## Login screen (optional, manual)
 
-The login screen is a system file, so it is not part of this repo. Use the Flathub app
-*Login Manager Settings* (`io.github.realmazharhussain.GdmSettings`): Appearance → Background →
-Image → a `--mode full` wallpaper → Apply. Its menu has *Reset settings* to undo.
+The login screen is a system file, so this repo never touches it. It does build a theme for it:
+`ink-paper gdm-theme` makes **Ink-HUD-GDM**, a standalone version of Ink-HUD (GNOME's dark theme +
+Ink-HUD + square, hairline login-box styles merged into one file). Plain Ink-HUD can't be used there,
+because it builds on the very theme the login screen tool replaces.
+
+Apply it with the Flathub app *Login Manager Settings* (`io.github.realmazharhussain.GdmSettings`):
+Appearance → Shell theme → **Ink-HUD-GDM**, and Background → Image → a `--mode full` wallpaper → Apply.
+Its menu has *Reset settings* to undo. The login screen can't read fonts from your home folder,
+so it uses Adwaita Mono unless you install Doto and Departure Mono system-wide.
 
 ## Repo layout
 

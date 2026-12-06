@@ -1,0 +1,65 @@
+/* Ink & Paper: extra rules for the login screen (GDM), added after Ink-HUD by
+   scripts/make_gdm_theme.py. The login screen can't read fonts in your home folder,
+   so the fonts below fall back to Adwaita Mono unless they're installed system-wide. */
+
+#lockDialogGroup { background-color: #1B1714; }
+
+.login-dialog, .unlock-dialog {
+  font-family: "Departure Mono", "Adwaita Mono", monospace;
+  color: #E6DECD;
+}
+
+/* user list: square, hairline, inverted on focus */
+.login-dialog-user-list-item {
+  border-radius: 0;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+}
+.login-dialog-user-list-item:hover { background-color: rgba(230, 222, 205, 0.08); border-color: #463E36; }
+.login-dialog-user-list-item:focus,
+.login-dialog-user-list-item:selected { background-color: #E6DECD; border-color: #E6DECD; }
+.login-dialog-user-list-item:focus .login-dialog-username,
+.login-dialog-user-list-item:selected .login-dialog-username,
+.login-dialog-user-list-item:focus .user-widget-label,
+.login-dialog-user-list-item:selected .user-widget-label { color: #1B1714; }
+.login-dialog-username, .user-widget-label { color: #E6DECD; font-weight: normal; letter-spacing: 1px; }
+.user-icon { border-radius: 0; }
+
+/* password field: ink box, hairline, red caret */
+.login-dialog-prompt-entry {
+  background-color: #1B1714;
+  color: #E6DECD;
+  border: 1px solid #463E36;
+  border-radius: 0;
+  padding: 9px 12px;
+  caret-color: #D9483B;
+  selection-background-color: #E6DECD;
+  selected-color: #1B1714;
+}
+.login-dialog-prompt-entry:hover { border-color: #8C8273; }
+.login-dialog-prompt-entry:focus { border-color: #E6DECD; box-shadow: none; }
+
+/* buttons: outlined, invert on hover */
+.login-dialog-button, .cancel-button, .switch-user-button,
+.login-dialog-session-list-button, .login-dialog-auth-menu-button,
+.login-dialog-not-listed-button {
+  border-radius: 0;
+  background-color: transparent;
+  border: 1px solid #463E36;
+  color: #E6DECD;
+}
+.login-dialog-button:hover, .cancel-button:hover, .switch-user-button:hover,
+.login-dialog-session-list-button:hover, .login-dialog-auth-menu-button:hover,
+.login-dialog-not-listed-button:hover,
+.login-dialog-button:focus, .cancel-button:focus, .switch-user-button:focus,
+.login-dialog-session-list-button:focus, .login-dialog-auth-menu-button:focus,
+.login-dialog-not-listed-button:focus { background-color: #E6DECD; color: #1B1714; border-color: #E6DECD; }
+.login-dialog-button.default-button, .login-dialog-default-button-well .button {
+  background-color: #E6DECD; color: #1B1714; border-color: #E6DECD; border-radius: 0;
+}
+
+/* messages: pencil hints, one red warning */
+.login-dialog-message-hint, .login-dialog-not-listed-label, .login-dialog-banner,
+.login-dialog-timed-login-indicator { color: #8C8273; }
+.login-dialog-message-warning, .caps-lock-warning-label { color: #D9483B; }
+.login-dialog-timed-login-indicator { background-color: #D9483B; }

@@ -10,6 +10,7 @@
   ink-paper sync-mode                          re-apply the current light/dark mode
   ink-paper prompt A|B|C                       terminal prompt: bracket, HUD strip or minimal
   ink-paper portrait IMAGE --crop X0,Y0,X1,Y1  dot-matrix portrait for the terminal readout
+  ink-paper gdm-theme                          (re)build Ink-HUD-GDM, the login-screen theme
   ink-paper wallpaper [options]                make zine wallpapers (see --help)
   ink-paper set-wallpaper FILE                 use FILE as the Ink & Paper wallpaper
   ink-paper uninstall                          turn off and remove installed files
@@ -589,6 +590,8 @@ def cmd_install(args):
     say("\n[files] theme, terminal palette, window animation, scripts")
     copy("themes/Ink-HUD", os.path.join(DATA, "themes/Ink-HUD"))
     copy("themes/Paper-HUD", os.path.join(DATA, "themes/Paper-HUD"))
+    if not DRY:   # login-screen copy (standalone); applying it is left to you
+        subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/make_gdm_theme.py"), REPO], check=False)
     copy("config/ptyxis/ink-paper.palette", os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"))
     remove(os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"))   # old single Glide profile
     for prof in ("ink-paper-open.conf", "ink-paper-close.conf"):
@@ -644,6 +647,7 @@ def cmd_uninstall():
               os.path.join(DATA, "icons/Arcticons-Ink"),
               os.path.join(DATA, "icons/Arcticons-Paper"),
               os.path.join(DATA, "themes/Paper-HUD"),
+              os.path.join(DATA, "themes/Ink-HUD-GDM"),
               os.path.join(DATA, "icons/Papirus-Ink"),
               os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"),
               os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"),
@@ -714,6 +718,10 @@ def main():
         cmd_status()
     elif cmd in ("light", "dark"):
         cmd_set_mode(cmd)
+    elif cmd == "gdm-theme":
+        subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/make_gdm_theme.py"), REPO], check=True)
+        say("Built Ink-HUD-GDM. Apply it in Login Manager Settings → Appearance → Shell theme.\n"
+            "Rebuild after big GNOME updates, then apply again.")
     elif cmd == "portrait":
         if not rest:
             raise SystemExit("usage: ink-paper portrait IMAGE --crop X0,Y0,X1,Y1 (fractions 0..1), "
