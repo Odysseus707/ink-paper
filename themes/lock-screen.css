@@ -1,0 +1,120 @@
+/* ---------- lock screen (shared by Ink-HUD and Paper-HUD) ------------
+   GNOME always blurs and darkens the wallpaper behind the lock screen, so it is
+   ink-styled in both modes: paper text, solid ink plates, hairlines, one red caret.
+   Same block in both themes; the master copy is themes/lock-screen.css. */
+.unlock-dialog, .unlock-dialog-clock {
+  font-family: "Departure Mono", "Adwaita Mono", monospace;
+  color: #E6DECD; }
+.screen-shield-background { box-shadow: none; }
+
+/* clock: big dot-matrix time, small tracked date, hint on an ink strip */
+.unlock-dialog-clock { spacing: 0.6em; margin-top: 140px; }
+.unlock-dialog-clock .unlock-dialog-clock-time {
+  font-family: "Doto";
+  font-weight: 900;
+  font-size: 8em;
+  color: #E6DECD;
+  text-shadow: 0 2px 0 rgba(27, 23, 20, 0.55); }
+.unlock-dialog-clock .unlock-dialog-clock-date {
+  font-family: "Departure Mono", "Adwaita Mono", monospace;
+  font-weight: normal;
+  font-size: 1.15em;
+  letter-spacing: 3px;
+  color: #E6DECD;
+  background-color: #1B1714;
+  padding: 4px 14px; }
+.unlock-dialog-clock .unlock-dialog-clock-hint {
+  margin-top: 3.2em;
+  padding: 5px 14px;
+  border-radius: 0;
+  border: 1px solid #463E36;
+  background-color: #1B1714;
+  color: #8C8273;
+  font-weight: normal;
+  letter-spacing: 1px; }
+
+/* who's unlocking: square avatar, name on an ink plate */
+.unlock-dialog .user-widget .user-icon { border-radius: 0; border: 1px solid #E6DECD; }
+.unlock-dialog .user-widget .user-widget-label,
+.unlock-dialog .user-widget.vertical .user-widget-label,
+.unlock-dialog .user-widget.horizontal .user-widget-label {
+  color: #E6DECD;
+  font-weight: normal;
+  letter-spacing: 2px;
+  background-color: #1B1714;
+  padding: 4px 12px; }
+
+/* password field: ink box, hairline, red caret */
+.unlock-dialog .login-dialog-prompt-entry {
+  background-color: #1B1714;
+  color: #E6DECD;
+  border: 1px solid #463E36;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 9px 12px;
+  caret-color: #D9483B;
+  selection-background-color: #E6DECD;
+  selected-color: #1B1714; }
+.unlock-dialog .login-dialog-prompt-entry:hover { background-color: #1B1714; border-color: #8C8273; }
+.unlock-dialog .login-dialog-prompt-entry:focus {
+  background-color: #1B1714; border-color: #E6DECD; box-shadow: none !important; }
+.unlock-dialog .login-dialog-prompt-entry:insensitive {
+  background-color: #1B1714; color: #8C8273; border-color: #463E36; }
+.unlock-dialog .login-dialog-prompt-entry StLabel.hint-text { color: #8C8273; }
+
+/* buttons: square. → is a paper block; the rest are ink plates. All invert on hover. */
+.unlock-dialog .login-dialog-button,
+.unlock-dialog .login-dialog-button.cancel-button,
+.unlock-dialog .login-dialog-button.switch-user-button,
+.unlock-dialog .login-dialog-button.a11y-button,
+.unlock-dialog .button, .unlock-dialog .login-button,
+.unlock-dialog .web-login-prompt-button {
+  border-radius: 0;
+  background-color: #1B1714;
+  color: #E6DECD;
+  border: 1px solid #463E36;
+  box-shadow: none;
+  font-weight: normal; }
+.unlock-dialog .login-dialog-button.next-button {
+  border-radius: 0;
+  background-color: #E6DECD;
+  color: #1B1714;
+  border: 1px solid #E6DECD;
+  box-shadow: none; }
+.unlock-dialog .login-dialog-button:hover, .unlock-dialog .login-dialog-button:focus,
+.unlock-dialog .login-dialog-button.cancel-button:hover, .unlock-dialog .login-dialog-button.cancel-button:focus,
+.unlock-dialog .login-dialog-button.switch-user-button:hover, .unlock-dialog .login-dialog-button.switch-user-button:focus,
+.unlock-dialog .login-dialog-button.a11y-button:hover, .unlock-dialog .login-dialog-button.a11y-button:focus,
+.unlock-dialog .button:hover, .unlock-dialog .button:focus,
+.unlock-dialog .login-button:hover, .unlock-dialog .login-button:focus {
+  background-color: #E6DECD; color: #1B1714; border-color: #E6DECD; box-shadow: none !important; }
+.unlock-dialog .login-dialog-button.next-button:hover,
+.unlock-dialog .login-dialog-button.next-button:focus,
+.unlock-dialog .login-dialog-button.next-button:focus:hover {
+  background-color: #1B1714; color: #E6DECD; border-color: #E6DECD; box-shadow: none !important; }
+.unlock-dialog .login-dialog-button.next-button:insensitive {
+  background-color: #1B1714; color: #8C8273; border-color: #463E36; }
+
+/* messages */
+.unlock-dialog .login-dialog-message-hint,
+.unlock-dialog .login-dialog-message-warning,
+.unlock-dialog .caps-lock-warning-label {
+  background-color: #1B1714; padding: 3px 8px; }
+.unlock-dialog .login-dialog-message-hint { color: #8C8273; }
+.unlock-dialog .login-dialog-message-warning,
+.unlock-dialog .caps-lock-warning-label { color: #D9483B; }
+
+/* notifications waiting on the lock screen: ink cards, hairline */
+.unlock-dialog-notifications-container .message,
+.unlock-dialog-notifications-container .unlock-dialog-notification-source {
+  border-radius: 0;
+  border: 1px solid #463E36;
+  background-color: rgba(27, 23, 20, 0.92);
+  color: #E6DECD; }
+.unlock-dialog-notifications-container .message.critical,
+.unlock-dialog-notifications-container .unlock-dialog-notification-source.critical {
+  border-color: #D9483B;
+  background-color: rgba(27, 23, 20, 0.92); }
+.unlock-dialog-notifications-container .unlock-dialog-notification-count-text { color: #8C8273; }
+#unlockDialogNotifications > .vhandle { background-color: #463E36; border-radius: 0; }
+/* ---------- end lock screen ---------- */
