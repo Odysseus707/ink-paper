@@ -103,6 +103,28 @@ Brackets and strip are drawn by GNOME Shell, so they work for *every* app: Firef
 
 ---
 
+## Terminal & typing
+
+<img src="docs/img/terminal.png" alt="Ptyxis in dark and light: boot readout, bracket prompt, ink ls colours" width="100%">
+
+- **Boot readout**: every new terminal opens with a `PNL-00 // TERMINAL` readout (OS, uptime, CPU, temperature, RAM, disk) next to a dot-matrix **I&P**. It's plain bash reading `/proc`, so there's no delay.
+- **Ink `ls` colours**: folders in bold, programs underlined in tan, links faint, broken links red. No more bright blue and green.
+- **Calm terminal**: a steady block cursor, no beep, 92% glass and a little more padding.
+
+### Three prompts
+
+<img src="docs/img/prompts.png" alt="Prompt styles A bracket, B HUD strip, C minimal, in dark and light" width="100%">
+
+Each one shows git status (red `*` when you have changes), a red `× code` when a command fails, and `took 12s` for slow commands.
+Switch with `ink-paper prompt A|B|C`.
+
+| fish: ghost suggestions | a red caret that fades |
+|:---:|:---:|
+| <img src="docs/img/fish-typing.gif" alt="fish suggests the rest of a command in grey; typos turn red" width="100%"> | <img src="docs/img/caret.gif" alt="Riso-red text caret with a slow soft blink" width="100%"> |
+| with `fish` installed, the terminal suggests the rest of a command from your history (→ to accept) and turns typos red before you press Enter | everywhere you type, the caret is riso red with a slow, soft fade; VS Code gets the same smooth blink |
+
+---
+
 ## Wallpapers
 
 | dark | light |
@@ -137,7 +159,8 @@ ink-paper wallpaper --input art.jpg --mode full  # full-bleed version (great for
 | **Motion** | Burn My Windows: CRT-on open, riso-red glitch close; slightly faster animations |
 | **Dock** | Dash to Dock at the bottom, translucent, auto-hide; Blur my Shell |
 | **Icons** | Arcticons-Ink / Arcticons-Paper + automatic gap filling |
-| **Terminal** | Ptyxis palette with light and dark halves |
+| **Terminal** | Ptyxis palette with light and dark halves, boot readout, 3 prompts (bash + fish), ink `ls` colours |
+| **Typing** | riso-red caret with a slow fading blink in GTK apps and VS Code |
 | **VS Code** *(optional)* | *Ink & Paper* / *Paper & Ink* themes, Departure Mono, minimal icons |
 | **Spotify** *(optional)* | Spicetify theme in both modes |
 
@@ -158,6 +181,7 @@ icons, clock, dock, GTK3 apps, music island).
 git clone https://github.com/Odysseus707/ink-paper ~/ink-paper
 cd ~/ink-paper
 ./ink-paper install            # add --spotify and/or --vscode to theme those too
+# optional, for typing suggestions in the terminal: sudo dnf install fish
 ink-paper on
 ```
 Then log out and back in. If packages are missing, `install` prints the one `sudo dnf install ...`
@@ -173,6 +197,7 @@ ink-paper on          # switch the look on (remembers your current settings firs
 ink-paper off         # put everything back exactly as it was
 ink-paper light|dark  # switch mode (same as GNOME's Dark Style toggle)
 ink-paper status      # what's installed, on or off, which mode
+ink-paper prompt B    # terminal prompt: A bracket · B HUD strip · C minimal
 ink-paper set-wallpaper ~/Pictures/Wallpapers/art-panel.png
 ink-paper uninstall   # turn off and remove the installed files
 ```
@@ -193,6 +218,7 @@ dconf/ink-paper.ini       every GNOME + extension setting the look uses
 extensions/               Ink Player (Now Playing) and Ink HUD (brackets, strip, stamp)
 themes/                   Ink-HUD (dark) and Paper-HUD (light) shell themes
 scripts/                  zine_wallpaper.py, ink_icons.py, nowplaying.py
+shell/                    terminal: prompt (bash + fish), boot readout
 spotify/  vscode/         optional app themes
 ```
 

@@ -8,6 +8,7 @@
   ink-paper light | dark                       switch everything to Paper & Ink / Ink & Paper
                                                (GNOME's own Dark Style toggle does the same)
   ink-paper sync-mode                          re-apply the current light/dark mode
+  ink-paper prompt A|B|C                       terminal prompt: bracket, HUD strip or minimal
   ink-paper wallpaper [options]                make zine wallpapers (see --help)
   ink-paper set-wallpaper FILE                 use FILE as the Ink & Paper wallpaper
   ink-paper uninstall                          turn off and remove installed files
@@ -67,7 +68,13 @@ KEYS = [
     "/org/gnome/desktop/background/picture-options",
     "/org/gnome/shell/enabled-extensions",
     "/org/gnome/shell/disabled-extensions",
+    "/org/gnome/desktop/interface/cursor-blink-time",
+    "/org/gnome/desktop/interface/cursor-blink-timeout",
+    "/org/gnome/Ptyxis/cursor-shape",
+    "/org/gnome/Ptyxis/cursor-blink-mode",
+    "/org/gnome/Ptyxis/audible-bell",
 ]
+PROFILE_KEYS = ["palette", "opacity", "use-custom-command", "custom-command"]
 DIRS = [f"/org/gnome/shell/extensions/{d}/" for d in
         ("dash-to-dock", "blur-my-shell", "appindicator", "just-perfection",
          "burn-my-windows", "azclock", "user-theme", "dynamic-music-pill")]
@@ -160,7 +167,7 @@ def all_keys():
     keys = list(KEYS)
     prof = ptyxis_profile()
     if prof:
-        keys.append(prof + "palette")
+        keys += [prof + k for k in PROFILE_KEYS]
     return keys
 
 
@@ -275,7 +282,9 @@ def cmd_on():
                  f"picture-uri-dark='{uri}'\npicture-options='zoom'\n")
     prof = ptyxis_profile()
     if prof:
-        text += f"\n[{prof.strip('/')}]\npalette='ink-paper'\n"
+        text += f"\n[{prof.strip('/')}]\npalette='ink-paper'\nopacity=0.92\n"
+        if shutil.which("fish"):   # fish gives ghost suggestions + live colours; only in this terminal
+            text += "use-custom-command=true\ncustom-command='fish'\n"
     dconf_load(text)
     gtk_css_on()
     sync_mode()
@@ -303,6 +312,28 @@ def cmd_off():
     spotify_off()
     remove(ON_FLAG)
     say("\nInk & Paper is OFF. Log out and back in to fully unload extensions.")
+
+
+# ---------- terminal --------------------------------------------------------------
+SHELL_FILES = [
+    ("shell/boot.sh", os.path.join(DATA, "ink-paper/boot.sh")),
+    ("shell/ink-paper.bash", os.path.join(HOME, ".bashrc.d/ink-paper.bash")),
+    ("shell/ink-paper.fish", os.path.join(CONF, "fish/conf.d/ink-paper.fish")),
+]
+
+
+def cmd_prompt(rest):
+    styles = {"A": "bracket (two lines, time on the right)", "B": "HUD strip", "C": "minimal, one line"}
+    if not rest or rest[0].upper() not in styles:
+        for k, v in styles.items():
+            say(f"  ink-paper prompt {k}   {v}")
+        return
+    style = rest[0].upper()
+    path = os.path.join(CONF, "ink-paper/prompt")
+    if not DRY:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "w").write(style + "\n")
+    say(f"Prompt set to {style}: {styles[style]}. Open a new terminal tab to see it.")
 
 
 # ---------- light / dark ----------------------------------------------------------
@@ -566,6 +597,11 @@ def cmd_install(args):
         copy(f"scripts/{s}", os.path.join(scripts, s))
         if not DRY:
             os.chmod(os.path.join(scripts, s), 0o755)
+    # terminal: boot readout, bash prompt (~/.bashrc.d is loaded by Fedora's ~/.bashrc), fish setup
+    for src, dst in SHELL_FILES:
+        copy(src, dst)
+    if not shutil.which("fish"):
+        say("  (optional) for ghost suggestions while typing: sudo dnf install fish, then ink-paper off && ink-paper on")
 
     say("\n[icons] matching icons for your installed apps (+ a watcher for new ones)")
     run(sys.executable, "-I", os.path.join(scripts, "ink_icons.py"), check=False)
@@ -616,6 +652,8 @@ def cmd_uninstall():
               os.path.join(DATA, "fonts/ink-paper"),
               *[os.path.join(DATA, "gnome-shell/extensions", e) for e in LOCAL_EXTENSIONS],
               *[os.path.join(DATA, "ink-paper", s) for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py")],
+              *[dst for _, dst in SHELL_FILES],
+              os.path.join(CONF, "ink-paper/prompt"),
               os.path.join(HOME, ".local/bin/ink-paper")):
         remove(p)
     say("Done. Left in place: extensions from extensions.gnome.org (now off; remove them in\n"
@@ -674,6 +712,8 @@ def main():
         cmd_status()
     elif cmd in ("light", "dark"):
         cmd_set_mode(cmd)
+    elif cmd == "prompt":
+        cmd_prompt(rest)
     elif cmd == "sync-mode":
         sync_mode()
     elif cmd == "uninstall":

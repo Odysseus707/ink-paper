@@ -2,7 +2,7 @@
   "name": "ink-paper-theme",
   "displayName": "Ink & Paper",
   "description": "Warm monochrome themes matching the Ink & Paper GNOME rice (dark + light).",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "ink-paper",
   "license": "MIT",
   "engines": {

@@ -59,7 +59,7 @@
   "editor.foreground": "#E6DECD",
   "editorLineNumber.foreground": "#463E36",
   "editorLineNumber.activeForeground": "#8C8273",
-  "editorCursor.foreground": "#E6DECD",
+  "editorCursor.foreground": "#D9483B",
   "editor.selectionBackground": "#E6DECD33",
   "editor.inactiveSelectionBackground": "#E6DECD1A",
   "editor.selectionHighlightBackground": "#E6DECD1F",

@@ -38,3 +38,6 @@ headerbar button.titlebutton, .titlebar button.titlebutton {
   min-width: 18px; min-height: 18px; padding: 2px; margin: 0 2px; }
 headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background-color: #F4EFE3; }
 headerbar:backdrop button.titlebutton { background-color: rgba(230, 222, 205, 0.55); }
+
+/* typing: riso-red caret */
+entry, textview text, textview { caret-color: #C23A2E; -gtk-secondary-caret-color: #C23A2E; }

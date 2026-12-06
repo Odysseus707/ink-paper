@@ -6,8 +6,8 @@
   "editor.fontSize": 14,
   "editor.lineHeight": 1.6,
   "editor.fontLigatures": false,
-  "editor.cursorStyle": "block",
-  "editor.cursorBlinking": "phase",
+  "editor.cursorStyle": "line",
+  "editor.cursorBlinking": "smooth",
   "editor.renderLineHighlight": "line",
   "editor.minimap.enabled": false,
   "editor.guides.bracketPairs": false,
@@ -24,5 +24,9 @@
   "git.confirmSync": false,
   "window.autoDetectColorScheme": true,
   "workbench.preferredDarkColorTheme": "Ink & Paper",
-  "workbench.preferredLightColorTheme": "Paper & Ink"
+  "workbench.preferredLightColorTheme": "Paper & Ink",
+  "editor.cursorSmoothCaretAnimation": "on",
+  "editor.cursorWidth": 2,
+  "terminal.integrated.cursorBlinking": false,
+  "terminal.integrated.enableBell": false
 }

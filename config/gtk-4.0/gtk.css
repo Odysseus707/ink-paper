@@ -76,3 +76,14 @@ window.maximized, window.fullscreen, window.tiled, window.tiled-left, window.til
 window.tiled-top, window.tiled-bottom { box-shadow: none; }
 headerbar .title, windowtitle .title { letter-spacing: 1px; font-weight: normal; }
 windowcontrols > button > image { border-radius: 100%; padding: 3px; }
+
+/* typing: a riso-red caret everywhere you type. GTK4 fades it in and out
+   using the system blink settings (slowed down by `ink-paper on`). */
+@media (prefers-color-scheme: dark) {
+  text, textview, editablelabel { caret-color: #D9483B; -gtk-secondary-caret-color: #D9483B; }
+}
+@media (prefers-color-scheme: light) {
+  text, textview, editablelabel { caret-color: #C23A2E; -gtk-secondary-caret-color: #C23A2E; }
+}
+/* terminal: a little more breathing room around the text */
+vte-terminal { padding: 10px 14px; }
