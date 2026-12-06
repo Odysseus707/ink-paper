@@ -126,6 +126,17 @@ Switch with `ink-paper prompt A|B|C`.
 
 ---
 
+## Cursors
+
+<img src="docs/img/cursors.png" alt="Ink-Pixel and Paper-Pixel cursor themes" width="100%">
+
+Hard 1-bit pixel cursors to match Departure Mono, drawn by `scripts/make_cursors.py` straight into
+Xcursor files at whole-pixel sizes (no blur at any size). Cream with an ink edge in dark mode, ink with
+a paper edge in light mode, with riso red reserved for "busy" sand, the crosshair centre and "not allowed".
+Anything not drawn falls back to Adwaita. For chunkier pixels: `gsettings set org.gnome.desktop.interface cursor-size 48`.
+
+---
+
 ## Wallpapers
 
 | dark | light |
@@ -161,6 +172,7 @@ ink-paper wallpaper --input art.jpg --mode full  # full-bleed version (great for
 | **Dock** | Dash to Dock at the bottom, translucent, auto-hide; Blur my Shell |
 | **Icons** | Arcticons-Ink / Arcticons-Paper + automatic gap filling |
 | **Terminal** | Ptyxis palette with light and dark halves, boot readout, 3 prompts (bash + fish), ink `ls` colours |
+| **Cursors** | Ink-Pixel / Paper-Pixel 1-bit pixel cursor themes, follow light/dark |
 | **Typing** | riso-red caret with a slow fading blink in GTK apps and VS Code |
 | **VS Code** *(optional)* | *Ink & Paper* / *Paper & Ink* themes, Departure Mono, minimal icons |
 | **Spotify** *(optional)* | Spicetify theme in both modes |
@@ -229,7 +241,8 @@ config/                   GTK3 + GTK4 css, Ptyxis palette, window animations, ic
 dconf/ink-paper.ini       every GNOME + extension setting the look uses
 extensions/               Ink Player (Now Playing) and Ink HUD (brackets, strip, stamp)
 themes/                   Ink-HUD (dark) and Paper-HUD (light) shell themes
-scripts/                  zine_wallpaper.py, ink_icons.py, nowplaying.py, dot_portrait.py
+scripts/                  zine_wallpaper.py, ink_icons.py, nowplaying.py, dot_portrait.py,
+                          make_cursors.py, make_gdm_theme.py
 shell/                    terminal: prompt (bash + fish), boot readout
 spotify/  vscode/         optional app themes
 ```

@@ -71,6 +71,7 @@ KEYS = [
     "/org/gnome/shell/enabled-extensions",
     "/org/gnome/shell/disabled-extensions",
     "/org/gnome/desktop/interface/cursor-blink-time",
+    "/org/gnome/desktop/interface/cursor-theme",
     "/org/gnome/desktop/interface/cursor-blink-timeout",
     "/org/gnome/Ptyxis/cursor-shape",
     "/org/gnome/Ptyxis/cursor-blink-mode",
@@ -344,14 +345,14 @@ def cmd_prompt(rest):
 MODES = {
     "dark": {
         "gtk-theme": "adw-gtk3-dark", "gtk3-css": "gtk.css",
-        "icon-theme": "Arcticons-Ink", "shell-theme": "Ink-HUD",
+        "icon-theme": "Arcticons-Ink", "shell-theme": "Ink-HUD", "cursor-theme": "Ink-Pixel",
         "clock": "#E6DECD", "date": "#8C8273",
         "dock": "#1B1714", "dock-opacity": 0.6,
         "pill-bg": "27,23,20", "pill-fg": "230,222,205",
     },
     "light": {
         "gtk-theme": "adw-gtk3", "gtk3-css": "gtk-light.css",
-        "icon-theme": "Arcticons-Paper", "shell-theme": "Paper-HUD",
+        "icon-theme": "Arcticons-Paper", "shell-theme": "Paper-HUD", "cursor-theme": "Paper-Pixel",
         "clock": "#1B1714", "date": "#7A705F",
         "dock": "#ECE5D5", "dock-opacity": 0.7,
         "pill-bg": "236,229,213", "pill-fg": "27,23,20",
@@ -375,6 +376,8 @@ def sync_mode():
     w("/org/gnome/desktop/interface/gtk-theme", f"'{m['gtk-theme']}'")
     if os.path.isdir(os.path.join(DATA, "icons", m["icon-theme"])):
         w("/org/gnome/desktop/interface/icon-theme", f"'{m['icon-theme']}'")
+    if os.path.isdir(os.path.join(DATA, "icons", m["cursor-theme"], "cursors")):
+        w("/org/gnome/desktop/interface/cursor-theme", f"'{m['cursor-theme']}'")
     if os.path.isdir(os.path.join(DATA, "themes", m["shell-theme"])):
         w("/org/gnome/shell/extensions/user-theme/name", f"'{m['shell-theme']}'")
     clock = "/org/gnome/shell/extensions/azclock/widget-data/ink-clock/element-data/"
@@ -590,6 +593,8 @@ def cmd_install(args):
     say("\n[files] theme, terminal palette, window animation, scripts")
     copy("themes/Ink-HUD", os.path.join(DATA, "themes/Ink-HUD"))
     copy("themes/Paper-HUD", os.path.join(DATA, "themes/Paper-HUD"))
+    if not DRY:   # pixel cursors (Ink-Pixel for dark, Paper-Pixel for light), drawn by a script
+        subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/make_cursors.py")], check=False)
     if not DRY:   # login-screen copy (standalone); applying it is left to you
         subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/make_gdm_theme.py"), REPO], check=False)
     copy("config/ptyxis/ink-paper.palette", os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"))
@@ -597,7 +602,7 @@ def cmd_install(args):
     for prof in ("ink-paper-open.conf", "ink-paper-close.conf"):
         copy(f"config/burn-my-windows/{prof}", os.path.join(CONF, "burn-my-windows/profiles", prof))
     scripts = os.path.join(DATA, "ink-paper")
-    for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py", "dot_portrait.py"):
+    for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py", "dot_portrait.py", "make_cursors.py"):
         copy(f"scripts/{s}", os.path.join(scripts, s))
         if not DRY:
             os.chmod(os.path.join(scripts, s), 0o755)
@@ -648,6 +653,8 @@ def cmd_uninstall():
               os.path.join(DATA, "icons/Arcticons-Paper"),
               os.path.join(DATA, "themes/Paper-HUD"),
               os.path.join(DATA, "themes/Ink-HUD-GDM"),
+              os.path.join(DATA, "icons/Ink-Pixel"),
+              os.path.join(DATA, "icons/Paper-Pixel"),
               os.path.join(DATA, "icons/Papirus-Ink"),
               os.path.join(DATA, "org.gnome.Ptyxis/palettes/ink-paper.palette"),
               os.path.join(CONF, "burn-my-windows/profiles/ink-paper.conf"),
@@ -657,7 +664,7 @@ def cmd_uninstall():
               os.path.join(DATA, "fonts/ink-paper"),
               *[os.path.join(DATA, "gnome-shell/extensions", e) for e in LOCAL_EXTENSIONS],
               *[os.path.join(DATA, "ink-paper", s) for s in ("zine_wallpaper.py", "ink_icons.py", "nowplaying.py",
-                                                            "dot_portrait.py", "portrait.txt")],
+                                                            "dot_portrait.py", "portrait.txt", "make_cursors.py")],
               *[dst for _, dst in SHELL_FILES],
               os.path.join(CONF, "ink-paper/prompt"),
               os.path.join(HOME, ".local/bin/ink-paper")):
