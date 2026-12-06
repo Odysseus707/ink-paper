@@ -151,3 +151,61 @@
 .login-dialog .login-dialog-message-warning, .login-dialog .caps-lock-warning-label,
 .unlock-dialog .login-dialog-message-warning, .unlock-dialog .caps-lock-warning-label { color: #D9483B; }
 .login-dialog .login-dialog-timed-login-indicator { background-color: #D9483B; }
+
+/* ---- the → button next to the password field (GNOME 51 calls it next-button) ---- */
+.login-dialog .login-dialog-button.next-button {
+  border-radius: 0;
+  background-color: #E6DECD;
+  color: #1B1714;
+  border: 1px solid #E6DECD;
+  box-shadow: none;
+}
+.login-dialog .login-dialog-button.next-button:hover,
+.login-dialog .login-dialog-button.next-button:focus,
+.login-dialog .login-dialog-button.next-button:focus:hover {
+  background-color: #1B1714;
+  color: #E6DECD;
+  border-color: #E6DECD;
+}
+.login-dialog .login-dialog-button.next-button:insensitive {
+  background-color: #1B1714;
+  color: #8C8273;
+  border-color: #463E36;
+}
+
+/* ---- GNOME forces a blue focus ring with !important; replace it with our hairline ---- */
+.login-dialog .login-dialog-prompt-entry:focus,
+.unlock-dialog .login-dialog-prompt-entry:focus,
+.login-dialog .login-dialog-button:focus,
+.login-dialog .login-dialog-button.next-button:focus,
+.login-dialog .login-dialog-button.cancel-button:focus,
+.login-dialog .login-dialog-button.a11y-button:focus,
+.login-dialog .login-dialog-button.switch-user-button:focus,
+.login-dialog .login-dialog-button.login-dialog-auth-menu-button:focus,
+.login-dialog .login-dialog-button.login-dialog-session-list-button:focus {
+  box-shadow: none !important;
+}
+.login-dialog .login-dialog-prompt-entry:focus,
+.unlock-dialog .login-dialog-prompt-entry:focus {
+  background-color: #1B1714;
+  color: #E6DECD;
+  border-color: #E6DECD;
+}
+.login-dialog .login-dialog-button.cancel-button,
+.login-dialog .login-dialog-button.a11y-button,
+.login-dialog .login-dialog-button.switch-user-button,
+.login-dialog .login-dialog-button.login-dialog-session-list-button {
+  border-radius: 0;
+  background-color: #1B1714;
+  color: #E6DECD;
+  border: 1px solid #463E36;
+}
+.login-dialog .login-dialog-button.cancel-button:hover, .login-dialog .login-dialog-button.cancel-button:focus,
+.login-dialog .login-dialog-button.a11y-button:hover, .login-dialog .login-dialog-button.a11y-button:focus,
+.login-dialog .login-dialog-button.switch-user-button:hover, .login-dialog .login-dialog-button.switch-user-button:focus,
+.login-dialog .login-dialog-button.login-dialog-session-list-button:hover,
+.login-dialog .login-dialog-button.login-dialog-session-list-button:focus {
+  background-color: #E6DECD;
+  color: #1B1714;
+  border-color: #E6DECD;
+}
