@@ -4,8 +4,10 @@
   Ink-Pixel    paper body, ink edge   (dark mode)
   Paper-Pixel  ink body, paper edge   (light mode)
 
-Every cursor is 1-bit pixel art (like Departure Mono) drawn at whole-pixel scales:
-nominal size 24 = 1x, 48 = 2x, 72 = 3x, 96 = 4x, so it never gets blurry.
+Every cursor is 1-bit pixel art (like Departure Mono) drawn at whole-pixel scales.
+Two formats are written, because GNOME uses both:
+  cursors_scalable/<name>/  SVG + metadata.json: what GNOME Shell 50+ draws itself
+  cursors/<name>            classic Xcursor at 24/48/72/96 px: older apps (GTK3, X11)
 Anything not drawn here falls back to Adwaita. Output: ~/.local/share/icons/<theme>/.
 
 Art legend:  O body · X edge · R riso red · . transparent.
@@ -295,6 +297,74 @@ def xcursor(images):
     return out + toc + chunks
 
 
+# every name GNOME Shell 51 asks for (its built-in Adwaita set) -> our drawing
+SHELL_NAMES = {
+    "default": "default", "X_cursor": "default", "alias": "default", "copy": "default",
+    "context-menu": "default", "dnd-ask": "default", "zoom-in": "default", "zoom-out": "default",
+    "pointer": "pointer", "grab": "grab", "grabbing": "grabbing", "help": "help",
+    "text": "text", "vertical-text": "vertical-text", "wait": "wait", "progress": "progress",
+    "crosshair": "crosshair", "cell": "crosshair", "not-allowed": "not-allowed", "no-drop": "not-allowed",
+    "move": "move", "all-scroll": "move", "all-resize": "move",
+    "ew-resize": "ew-resize", "col-resize": "ew-resize", "e-resize": "ew-resize", "w-resize": "ew-resize",
+    "ns-resize": "ns-resize", "row-resize": "ns-resize", "n-resize": "ns-resize", "s-resize": "ns-resize",
+    "nwse-resize": "nwse-resize", "nw-resize": "nwse-resize", "se-resize": "nwse-resize",
+    "nesw-resize": "nesw-resize", "ne-resize": "nesw-resize", "sw-resize": "nesw-resize",
+}
+
+
+def svg_frame(art, body, edge, anchor):
+    """Pixel art -> SVG on a 24x24 canvas (crisp edges, one rect per horizontal run)."""
+    h, w = len(art), len(art[0])
+    ox, oy = (2, 2) if anchor == "tl" else ((BASE - w) // 2, (BASE - h) // 2)
+    hexc = {"O": "#%02X%02X%02X" % body, "X": "#%02X%02X%02X" % edge, "R": "#%02X%02X%02X" % RED}
+    rects = []
+    for y, row in enumerate(art):
+        x = 0
+        while x < w:
+            ch = row[x]
+            if ch in hexc:
+                x2 = x
+                while x2 < w and row[x2] == ch:
+                    x2 += 1
+                rects.append(f'<rect x="{ox + x}" y="{oy + y}" width="{x2 - x}" height="1" fill="{hexc[ch]}"/>')
+                x = x2
+            else:
+                x += 1
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{BASE}" height="{BASE}" '
+            f'viewBox="0 0 {BASE} {BASE}" shape-rendering="crispEdges">' + "".join(rects) + "</svg>\n"), (ox, oy)
+
+
+def build_scalable(root, body, edge):
+    import json
+    import shutil
+    sdir = os.path.join(root, "cursors_scalable")
+    shutil.rmtree(sdir, ignore_errors=True)
+    os.makedirs(sdir)
+    drawn = cursors()
+    for name, (frames, hot, anchor) in drawn.items():
+        d = os.path.join(sdir, name)
+        os.makedirs(d)
+        meta = []
+        for i, art in enumerate(frames):
+            art2, off = outlined(art)
+            svg, (ox, oy) = svg_frame(art2, body, edge, anchor)
+            fn = f"{name}-{i + 1:02d}.svg" if len(frames) > 1 else f"{name}.svg"
+            with open(os.path.join(d, fn), "w") as f:
+                f.write(svg)
+            c = 0.5 if anchor == "c" else 0
+            entry = {"filename": fn, "hotspot_x": ox + hot[0] + off[0] + c,
+                     "hotspot_y": oy + hot[1] + off[1] + c, "nominal_size": BASE}
+            if len(frames) > 1:
+                entry["delay"] = 220
+            meta.append(entry)
+        with open(os.path.join(d, "metadata.json"), "w") as f:
+            json.dump(meta, f, indent=2)
+    for name, target in SHELL_NAMES.items():
+        if name not in drawn:
+            os.symlink(target, os.path.join(sdir, name))
+    return len(os.listdir(sdir))
+
+
 def build(theme, body, edge):
     root = os.path.join(OUT, theme)
     cdir = os.path.join(root, "cursors")
@@ -313,6 +383,7 @@ def build(theme, body, edge):
         for alias in ALIASES.get(name, []):
             if alias != name and not os.path.lexists(os.path.join(cdir, alias)):
                 os.symlink(name, os.path.join(cdir, alias))
+    build_scalable(root, body, edge)
     with open(os.path.join(root, "index.theme"), "w") as f:
         f.write(f"[Icon Theme]\nName={theme}\nComment=Ink & Paper pixel cursors\nInherits=Adwaita\n")
     return root
@@ -320,4 +391,6 @@ def build(theme, body, edge):
 
 if __name__ == "__main__":
     for theme, (body, edge) in THEMES.items():
-        print(build(theme, body, edge), len(os.listdir(os.path.join(OUT, theme, "cursors"))), "cursor names")
+        root = build(theme, body, edge)
+        print(root, len(os.listdir(os.path.join(root, "cursors"))), "classic +",
+              len(os.listdir(os.path.join(root, "cursors_scalable"))), "scalable cursor names")

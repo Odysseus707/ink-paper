@@ -87,3 +87,11 @@ windowcontrols > button > image { border-radius: 100%; padding: 3px; }
 }
 /* terminal: a little more breathing room around the text */
 vte-terminal { padding: 10px 14px; }
+
+/* drag-select box (Files etc.): a hairline with a faint fill, square */
+@media (prefers-color-scheme: dark) {
+  rubberband { background-color: rgba(230, 222, 205, 0.07); border: 1px solid rgba(230, 222, 205, 0.85); border-radius: 0; }
+}
+@media (prefers-color-scheme: light) {
+  rubberband { background-color: rgba(27, 23, 20, 0.06); border: 1px solid rgba(27, 23, 20, 0.85); border-radius: 0; }
+}

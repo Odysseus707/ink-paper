@@ -119,3 +119,11 @@
 
 /* ---------- desktop widget links (Now Playing buttons) -------------- */
 .url-highlighter { link-color: #E6DECD; }
+
+/* find my cursor (press Ctrl): square ripples instead of round accent ones */
+.ripple-pointer-location {
+  width: 48px; height: 48px;
+  border-radius: 0;
+  background-color: rgba(230, 222, 205, 0.05);
+  border: 2px solid #E6DECD;
+  box-shadow: none; }

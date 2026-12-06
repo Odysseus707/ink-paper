@@ -41,3 +41,6 @@ headerbar:backdrop button.titlebutton { background-color: rgba(27, 23, 20, 0.55)
 
 /* typing: riso-red caret */
 entry, textview text, textview { caret-color: #D9483B; -gtk-secondary-caret-color: #D9483B; }
+
+/* drag-select box */
+.rubberband, rubberband { background-color: rgba(230, 222, 205, 0.07); border: 1px solid rgba(230, 222, 205, 0.85); border-radius: 0; }

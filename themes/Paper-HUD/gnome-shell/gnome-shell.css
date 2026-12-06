@@ -117,3 +117,11 @@
 
 /* ---------- desktop widget links ------------------------------------ */
 .url-highlighter { link-color: #1B1714; }
+
+/* find my cursor (press Ctrl): square ripples instead of round accent ones */
+.ripple-pointer-location {
+  width: 48px; height: 48px;
+  border-radius: 0;
+  background-color: rgba(27, 23, 20, 0.05);
+  border: 2px solid #1B1714;
+  box-shadow: none; }
