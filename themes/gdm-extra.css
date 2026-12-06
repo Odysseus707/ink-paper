@@ -11,27 +11,31 @@
 }
 
 /* ---- user list: square, hairline, inverted on focus ---- */
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item {
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
   border-radius: 0;
   padding: 10px 14px;
-  border: 1px solid transparent;
-  background-color: transparent;
+  border: 1px solid #463E36;
+  background-color: #1B1714;   /* solid ink plate: readable on any wallpaper */
+  box-shadow: none;
 }
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item:hover {
-  background-color: rgba(230, 222, 205, 0.08);
-  border-color: #463E36;
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover {
+  background-color: #241F1B;
+  border-color: #8C8273;
+  box-shadow: none;
 }
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item:focus,
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item:selected,
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item:focus:hover {
-  background-color: #E6DECD;
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected,
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus:hover {
+  background-color: #1B1714;
   border-color: #E6DECD;
+  box-shadow: none !important; /* GNOME's blue focus ring is !important, so this must be too */
 }
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item:focus .user-widget-label,
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item:selected .user-widget-label,
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item:focus .login-dialog-username,
-.login-dialog .login-dialog-user-list .login-dialog-user-list-item:selected .login-dialog-username {
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:active,
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:active:hover,
+.login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:active:focus {
+  background-color: #E6DECD;
   color: #1B1714;
+  box-shadow: none !important;
 }
 .login-dialog .user-widget .user-widget-label,
 .login-dialog .user-widget.vertical .user-widget-label,
@@ -40,6 +44,11 @@
   color: #E6DECD;
   font-weight: normal;
   letter-spacing: 1px;
+}
+.login-dialog .user-widget.vertical .user-widget-label,
+.unlock-dialog .user-widget.vertical .user-widget-label {
+  background-color: #1B1714;   /* ink label plate under the big avatar */
+  padding: 4px 12px;
 }
 .login-dialog .user-widget .user-icon,
 .login-dialog .user-widget.vertical .user-icon,
@@ -101,8 +110,8 @@
 }
 .login-dialog .login-button:insensitive,
 .unlock-dialog .login-button:insensitive {
-  background-color: transparent;
-  color: #463E36;
+  background-color: #1B1714;
+  color: #8C8273;
   border-color: #463E36;
 }
 
@@ -112,7 +121,7 @@
 .login-dialog .login-dialog-not-listed-button, .login-dialog .web-login-prompt-button,
 .unlock-dialog .cancel-button, .unlock-dialog .switch-user-button {
   border-radius: 0;
-  background-color: transparent;
+  background-color: #1B1714;   /* solid ink: the back arrow and labels stay visible on light art */
   border: 1px solid #463E36;
   color: #E6DECD;
   box-shadow: none;
@@ -131,8 +140,14 @@
 }
 
 /* ---- messages: pencil hints, one red warning ---- */
-.login-dialog .login-dialog-message-hint, .login-dialog .login-dialog-not-listed-label,
-.login-dialog .login-dialog-banner, .login-dialog .login-dialog-timed-login-indicator { color: #8C8273; }
+.login-dialog .login-dialog-not-listed-label { color: #E6DECD; }
+.login-dialog .login-dialog-message-hint, .login-dialog .login-dialog-banner,
+.login-dialog .login-dialog-message-warning, .login-dialog .caps-lock-warning-label {
+  background-color: #1B1714;   /* messages on an ink strip so they read over light art */
+  padding: 3px 8px;
+}
+.login-dialog .login-dialog-message-hint, .login-dialog .login-dialog-banner,
+.login-dialog .login-dialog-timed-login-indicator { color: #8C8273; }
 .login-dialog .login-dialog-message-warning, .login-dialog .caps-lock-warning-label,
 .unlock-dialog .login-dialog-message-warning, .unlock-dialog .caps-lock-warning-label { color: #D9483B; }
 .login-dialog .login-dialog-timed-login-indicator { background-color: #D9483B; }
