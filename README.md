@@ -110,7 +110,7 @@ Brackets and strip are drawn by GNOME Shell, so they work for *every* app: Firef
 - **Boot readout**: every new terminal opens with a `PNL-00 // TERMINAL` readout (OS, uptime, CPU, temperature, RAM, disk) and a dot-matrix **I&P**. It's plain bash reading `/proc`, so there's no delay.
 - **Dot portrait**: like Fedora's logo, but drawn from *your* wallpaper. `ink-paper portrait art.jpg --crop 0.58,0.27,0.81,0.64` turns the inked part of an image into braille dots (2×4 per character, evenly spaced like Doto), which sit beside the readout.
 - **Ink `ls` colours**: folders in bold, programs underlined in tan, links faint, broken links red. No more bright blue and green.
-- **Calm terminal**: a steady block cursor, no beep, 92% glass and a little more padding.
+- **Calm terminal**: a steady block cursor, no beep, solid ink background and a little more padding.
 
 ### Three prompts
 

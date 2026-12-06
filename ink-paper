@@ -283,7 +283,7 @@ def cmd_on():
                  f"picture-uri-dark='{uri}'\npicture-options='zoom'\n")
     prof = ptyxis_profile()
     if prof:
-        text += f"\n[{prof.strip('/')}]\npalette='ink-paper'\nopacity=0.92\n"
+        text += f"\n[{prof.strip('/')}]\npalette='ink-paper'\n"
         if shutil.which("fish"):   # fish gives ghost suggestions + live colours; only in this terminal
             text += "use-custom-command=true\ncustom-command='fish'\n"
     dconf_load(text)
