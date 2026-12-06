@@ -110,57 +110,10 @@ export default class InkHudExtension extends Extension {
             return GLib.SOURCE_CONTINUE;
         });
 
-        // click spark: four tiny brackets snap shut where you click.
-        // An input filter sees clicks everywhere (shell UI and app windows) and never blocks them.
-        this._sparks = new Set();
-        this._sparkFilter = Clutter.Event.add_filter(global.stage, event => {
-            if (event.type() === Clutter.EventType.BUTTON_PRESS &&
-                event.get_button() === Clutter.BUTTON_PRIMARY) {
-                const [x, y] = event.get_coords();
-                this._spark(x, y);
-            }
-            return Clutter.EVENT_PROPAGATE;
-        });
-
         this._track(global.display.focus_window, true);
     }
 
-    _spark(x, y) {
-        if (this._sparks.size >= 6)
-            return;
-        const SIZE = 18, L = 6, T = 2, FROM = 10;
-        const root = new St.Widget({reactive: false, x: Math.round(x - SIZE / 2),
-            y: Math.round(y - SIZE / 2), width: SIZE, height: SIZE});
-        Main.layoutManager.uiGroup.add_child(root);
-        this._sparks.add(root);
-        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-            const corner = new St.Widget({reactive: false,
-                x: sx < 0 ? 0 : SIZE - L, y: sy < 0 ? 0 : SIZE - L, width: L, height: L});
-            corner.add_child(new St.Widget({style_class: 'ink-hud-spark',
-                x: 0, y: sy < 0 ? 0 : L - T, width: L, height: T}));
-            corner.add_child(new St.Widget({style_class: 'ink-hud-spark',
-                x: sx < 0 ? 0 : L - T, y: 0, width: T, height: L}));
-            corner.translation_x = sx * FROM;
-            corner.translation_y = sy * FROM;
-            root.add_child(corner);
-            corner.ease({translation_x: 0, translation_y: 0, duration: 260,
-                mode: Clutter.AnimationMode.EASE_OUT_EXPO});
-        }
-        root.ease({opacity: 0, delay: 200, duration: 220,
-            mode: Clutter.AnimationMode.EASE_IN_QUAD,
-            onStopped: () => {
-                this._sparks?.delete(root);
-                root.destroy();
-            }});
-    }
-
     disable() {
-        if (this._sparkFilter)
-            Clutter.Event.remove_filter(this._sparkFilter);
-        this._sparkFilter = null;
-        for (const s of this._sparks ?? [])
-            s.destroy();
-        this._sparks = null;
         if (this._tick)
             GLib.source_remove(this._tick);
         this._tick = null;

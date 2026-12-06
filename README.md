@@ -137,9 +137,7 @@ GNOME Shell 50+ draws cursors from SVGs (`cursors_scalable/`), older apps use cl
 Anything not drawn falls back to Adwaita. For chunkier pixels: `gsettings set org.gnome.desktop.interface cursor-size 48`.
 
 
-**Mouse interactions**
-- **Click spark**: four tiny HUD brackets snap shut wherever you left-click (Ink HUD), echoing the window lock-on.
-- **Find my cursor**: press **Ctrl** and square ripples pulse out from the pointer (GNOME's locate-pointer, restyled).
+**Mouse interaction**
 - **Drag-select box**: the rectangle you drag in Files is a square hairline with a faint fill.
 
 ---

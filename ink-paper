@@ -72,7 +72,6 @@ KEYS = [
     "/org/gnome/shell/disabled-extensions",
     "/org/gnome/desktop/interface/cursor-blink-time",
     "/org/gnome/desktop/interface/cursor-theme",
-    "/org/gnome/desktop/interface/locate-pointer",
     "/org/gnome/desktop/interface/cursor-blink-timeout",
     "/org/gnome/Ptyxis/cursor-shape",
     "/org/gnome/Ptyxis/cursor-blink-mode",

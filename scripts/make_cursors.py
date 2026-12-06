@@ -27,66 +27,58 @@ SCALES = (1, 2, 3, 4)
 BASE = 24
 
 # ---------------------------------------------------------------- art
+# Drawn small and shown with each art pixel as a 2x2 block (PX), so the stepped edges are
+# visible at normal cursor size: that's what makes it read as pixel art, not a stock arrow.
+PX = 2
+G = 18   # canvas, in art pixels (18 x 2 = 36 px on screen at the normal cursor size, 24)
 ARROW = [
-    "X..........",
-    "XX.........",
-    "XOX........",
-    "XOOX.......",
-    "XOOOX......",
-    "XOOOOX.....",
-    "XOOOOOX....",
-    "XOOOOOOX...",
-    "XOOOOOOOX..",
-    "XOOOOOOOOX.",
-    "XOOOOOXXXXX",
-    "XOOXOOX....",
-    "XOX.XOOX...",
-    "XX..XOOX...",
-    "X....XOOX..",
-    ".....XOOX..",
-    "......XX...",
+    "X.......",
+    "XX......",
+    "XOX.....",
+    "XOOX....",
+    "XOOOX...",
+    "XOOOOX..",
+    "XOOOOOX.",
+    "XOOOOOOX",
+    "XOOOXXXX",
+    "XOXOX...",
+    "XX.XOX..",
+    "X..XOX..",
+    "....XX..",
 ]
 HAND = [
-    "....XX.......",
-    "...XOOX......",
-    "...XOOX......",
-    "...XOOX......",
-    "...XOOXXX....",
-    "...XOOXOOXXX.",
-    "XX.XOOXOOXOOX",
-    "XOXXOOOOOOOOX",
-    "XOOXOOOOOOOOX",
-    ".XOOOOOOOOOOX",
-    "..XOOOOOOOOOX",
-    "..XOOOOOOOOX.",
-    "...XOOOOOOOX.",
-    "....XOOOOOX..",
-    "....XXXXXXX..",
+    "...XX......",
+    "..XOOX.....",
+    "..XOOXXX...",
+    "..XOOXOOXX.",
+    "XXXOOOOOOOX",
+    "XOXOOOOOOOX",
+    "XOOOOOOOOOX",
+    ".XOOOOOOOOX",
+    "..XOOOOOOX.",
+    "...XOOOOX..",
+    "...XXXXXX..",
 ]
 FIST = [
-    "...XXXXXXX...",
-    "..XOOXOOXOX..",
-    "XXXOOXOOXOOX.",
-    "XOXOOOOOOOOX.",
-    "XOOXOOOOOOOX.",
-    ".XOOOOOOOOOX.",
-    "..XOOOOOOOOX.",
-    "...XOOOOOOX..",
-    "...XXXXXXXX..",
+    "..XXXXXXX..",
+    ".XOOXOOXOX.",
+    "XXOOOOOOOOX",
+    "XOOOOOOOOOX",
+    ".XOOOOOOOX.",
+    "..XOOOOOX..",
+    "..XXXXXXX..",
 ]
-IBEAM = ["OO.OO"] + ["..O.."] * 11 + ["OO.OO"]
+IBEAM = ["OO.OO"] + ["..O.."] * 7 + ["OO.OO"]
 HOURGLASS = [
-    "OOOOOOOOO",
-    ".OXXXXXO.",
-    "..OXXXO..",
-    "...OXO...",
-    "....O....",
-    "...OXO...",
-    "..OXXXO..",
-    ".OXXXXXO.",
-    "OOOOOOOOO",
+    "OOOOOOO",
+    ".OXXXO.",
+    "..OXO..",
+    "...O...",
+    "..OXO..",
+    ".OXXXO.",
+    "OOOOOOO",
 ]
-QMARK = [".RR.", "R..R", "..R.", ".R..", "....", ".R.."]
+QMARK = ["RR.", "..R", ".R.", "...", ".R."]
 
 
 def grid(w, h):
@@ -98,7 +90,7 @@ def rows(g):
 
 
 def ew_resize():
-    return ["..O.........O..", ".OO.........OO.", "OOOOOOOOOOOOOOO", ".OO.........OO.", "..O.........O.."]
+    return ["..O.....O..", ".OO.....OO.", "OOOOOOOOOOO", ".OO.....OO.", "..O.....O.."]
 
 
 def transpose(art):
@@ -110,66 +102,65 @@ def mirror(art):
 
 
 def nwse_resize():
-    n = 11
+    n = 9
     g = grid(n, n)
     for i in range(n):
         g[i][i] = "O"
     for y in range(n):
         for x in range(n):
-            if x + y <= 3 or (n - 1 - x) + (n - 1 - y) <= 3:
+            if x + y <= 2 or (n - 1 - x) + (n - 1 - y) <= 2:
                 g[y][x] = "O"
     return rows(g)
 
 
 def move():
-    n, c = 15, 7
+    n, c = 11, 5
     g = grid(n, n)
     for i in range(1, n - 1):
         g[i][c] = g[c][i] = "O"
-    for d in range(3):
+    for d in range(2):
         for k in range(c - d, c + d + 1):
             g[d][k] = g[n - 1 - d][k] = g[k][d] = g[k][n - 1 - d] = "O"
     return rows(g)
 
 
 def crosshair():
-    n, c = 15, 7
+    n, c = 11, 5
     g = grid(n, n)
-    for i in list(range(0, 5)) + list(range(10, 15)):
+    for i in list(range(0, 4)) + list(range(7, 11)):
         g[i][c] = g[c][i] = "O"
     g[c][c] = "R"
     return rows(g)
 
 
 def not_allowed():
-    n = 11
+    n = 9
     g = grid(n, n)
     for i in range(n):
         g[0][i] = g[n - 1][i] = g[i][0] = g[i][n - 1] = "O"
     for i in range(2, n - 2):
         g[n - 1 - i][i] = "R"
-        if i + 1 < n - 2:
-            g[n - 1 - i][i + 1] = "R"
     return rows(g)
 
 
 def hourglass(frame):
     g = [list(r) for r in HOURGLASS]
-    top = [(1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (2, 3), (2, 4), (2, 5), (3, 4)]
-    bot = [(7, 2), (7, 3), (7, 4), (7, 5), (7, 6), (6, 3), (6, 4), (6, 5), (5, 4)]
-    n_top = [9, 6, 3, 0][frame]
+    top = [(1, 2), (1, 3), (1, 4), (2, 3)]
+    bot = [(5, 2), (5, 3), (5, 4), (4, 3)]
+    n_top = [4, 3, 1, 0][frame]
     for (r, c) in top[len(top) - n_top:] if n_top else []:
         g[r][c] = "R"
-    for (r, c) in bot[:9 - n_top]:
+    for (r, c) in bot[:4 - n_top]:
         g[r][c] = "R"
     if frame in (1, 2):
-        g[4][4] = "R"
+        g[3][3] = "R"
     return rows(g)
 
 
 def outlined(art):
     """Add a 1px edge (8-neighbour) around body/red pixels, unless the art draws its own."""
-    if any("X" in r for r in art) and art is not HOURGLASS and not any(r.startswith("OOOOOOOOO") for r in art):
+    own_edge = any("X" in r for r in art) and not art[0].startswith("OOOOOOO")
+    if own_edge:
         return art, (0, 0)
     h, w = len(art), len(art[0])
     g = grid(w + 2, h + 2)
@@ -207,25 +198,25 @@ def overlay(base, add, ox, oy):
 # anchor "tl": art sits near the top-left of the canvas; "c": centred.
 def cursors():
     arrow_q, _ = outlined(QMARK)
-    prog = overlay(ARROW, outlined(hourglass(0))[0], 9, 12)
-    prog_frames = [overlay(ARROW, outlined(hourglass(f))[0], 9, 12) for f in range(4)]
+    prog = overlay(ARROW, outlined(hourglass(0))[0], 6, 8)
+    prog_frames = [overlay(ARROW, outlined(hourglass(f))[0], 6, 8) for f in range(4)]
     return {
         "default": ([ARROW], (0, 0), "tl"),
-        "pointer": ([HAND], (4, 0), "tl"),
-        "grab": ([HAND], (6, 7), "c"),
-        "grabbing": ([FIST], (6, 4), "c"),
-        "text": ([IBEAM], (2, 6), "c"),
-        "vertical-text": ([transpose(IBEAM)], (6, 2), "c"),
-        "wait": ([hourglass(f) for f in range(4)], (4, 4), "c"),
+        "pointer": ([HAND], (3, 0), "tl"),
+        "grab": ([HAND], (5, 5), "c"),
+        "grabbing": ([FIST], (5, 3), "c"),
+        "text": ([IBEAM], (2, 4), "c"),
+        "vertical-text": ([transpose(IBEAM)], (4, 2), "c"),
+        "wait": ([hourglass(f) for f in range(4)], (3, 3), "c"),
         "progress": (prog_frames or [prog], (0, 0), "tl"),
-        "crosshair": ([crosshair()], (7, 7), "c"),
-        "not-allowed": ([not_allowed()], (5, 5), "c"),
-        "ew-resize": ([ew_resize()], (7, 2), "c"),
-        "ns-resize": ([transpose(ew_resize())], (2, 7), "c"),
-        "nwse-resize": ([nwse_resize()], (5, 5), "c"),
-        "nesw-resize": ([mirror(nwse_resize())], (5, 5), "c"),
-        "move": ([move()], (7, 7), "c"),
-        "help": ([overlay(ARROW, arrow_q, 11, 10)], (0, 0), "tl"),
+        "crosshair": ([crosshair()], (5, 5), "c"),
+        "not-allowed": ([not_allowed()], (4, 4), "c"),
+        "ew-resize": ([ew_resize()], (5, 2), "c"),
+        "ns-resize": ([transpose(ew_resize())], (2, 5), "c"),
+        "nwse-resize": ([nwse_resize()], (4, 4), "c"),
+        "nesw-resize": ([mirror(nwse_resize())], (4, 4), "c"),
+        "move": ([move()], (5, 5), "c"),
+        "help": ([overlay(ARROW, arrow_q, 8, 9)], (0, 0), "tl"),
     }
 
 
@@ -259,13 +250,15 @@ ALIASES = {
 
 
 # ---------------------------------------------------------------- Xcursor writer
-def render(art, scale, body, edge, hot, anchor, offset):
-    size = BASE * scale
+def place(art, anchor):
     h, w = len(art), len(art[0])
-    if anchor == "tl":
-        ox, oy = 2, 2
-    else:
-        ox, oy = (BASE - w) // 2, (BASE - h) // 2
+    return (1, 1) if anchor == "tl" else ((G - w) // 2, (G - h) // 2)
+
+
+def render(art, scale, body, edge, hot, anchor, offset):
+    unit = scale * PX           # screen pixels per art pixel
+    size = G * unit
+    ox, oy = place(art, anchor)
     px = [[0] * size for _ in range(size)]
     col = {"O": body, "X": edge, "R": RED}
     for y, row in enumerate(art):
@@ -273,12 +266,12 @@ def render(art, scale, body, edge, hot, anchor, offset):
             if ch in col:
                 r, g, b = col[ch]
                 v = (0xFF << 24) | (r << 16) | (g << 8) | b
-                for yy in range((oy + y) * scale, (oy + y + 1) * scale):
-                    for xx in range((ox + x) * scale, (ox + x + 1) * scale):
+                for yy in range((oy + y) * unit, (oy + y + 1) * unit):
+                    for xx in range((ox + x) * unit, (ox + x + 1) * unit):
                         if 0 <= yy < size and 0 <= xx < size:
                             px[yy][xx] = v
-    hx = (ox + hot[0] + offset[0]) * scale + scale // 2 * (anchor == "c")
-    hy = (oy + hot[1] + offset[1]) * scale + scale // 2 * (anchor == "c")
+    hx = (ox + hot[0] + offset[0]) * unit + unit // 2 * (anchor == "c")
+    hy = (oy + hot[1] + offset[1]) * unit + unit // 2 * (anchor == "c")
     data = b"".join(struct.pack("<%dI" % size, *row) for row in px)
     return size, hx, hy, data
 
@@ -315,7 +308,7 @@ SHELL_NAMES = {
 def svg_frame(art, body, edge, anchor):
     """Pixel art -> SVG on a 24x24 canvas (crisp edges, one rect per horizontal run)."""
     h, w = len(art), len(art[0])
-    ox, oy = (2, 2) if anchor == "tl" else ((BASE - w) // 2, (BASE - h) // 2)
+    ox, oy = place(art, anchor)
     hexc = {"O": "#%02X%02X%02X" % body, "X": "#%02X%02X%02X" % edge, "R": "#%02X%02X%02X" % RED}
     rects = []
     for y, row in enumerate(art):
@@ -326,12 +319,13 @@ def svg_frame(art, body, edge, anchor):
                 x2 = x
                 while x2 < w and row[x2] == ch:
                     x2 += 1
-                rects.append(f'<rect x="{ox + x}" y="{oy + y}" width="{x2 - x}" height="1" fill="{hexc[ch]}"/>')
+                rects.append(f'<rect x="{(ox + x) * PX}" y="{(oy + y) * PX}" width="{(x2 - x) * PX}" '
+                             f'height="{PX}" fill="{hexc[ch]}"/>')
                 x = x2
             else:
                 x += 1
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{BASE}" height="{BASE}" '
-            f'viewBox="0 0 {BASE} {BASE}" shape-rendering="crispEdges">' + "".join(rects) + "</svg>\n"), (ox, oy)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{G * PX}" height="{G * PX}" '
+            f'viewBox="0 0 {G * PX} {G * PX}" shape-rendering="crispEdges">' + "".join(rects) + "</svg>\n"), (ox, oy)
 
 
 def build_scalable(root, body, edge):
@@ -352,8 +346,8 @@ def build_scalable(root, body, edge):
             with open(os.path.join(d, fn), "w") as f:
                 f.write(svg)
             c = 0.5 if anchor == "c" else 0
-            entry = {"filename": fn, "hotspot_x": ox + hot[0] + off[0] + c,
-                     "hotspot_y": oy + hot[1] + off[1] + c, "nominal_size": BASE}
+            entry = {"filename": fn, "hotspot_x": (ox + hot[0] + off[0] + c) * PX,
+                     "hotspot_y": (oy + hot[1] + off[1] + c) * PX, "nominal_size": BASE}
             if len(frames) > 1:
                 entry["delay"] = 220
             meta.append(entry)
@@ -377,7 +371,7 @@ def build(theme, body, edge):
             for art in frames:
                 art2, off = outlined(art)
                 size, hx, hy, data = render(art2, scale, body, edge, hot, anchor, off)
-                images.append((size, size, size, hx, hy, 220 if len(frames) > 1 else 0, data))
+                images.append((BASE * scale, size, size, hx, hy, 220 if len(frames) > 1 else 0, data))
         with open(os.path.join(cdir, name), "wb") as f:
             f.write(xcursor(images))
         for alias in ALIASES.get(name, []):
